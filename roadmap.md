@@ -1,5 +1,8 @@
 # Selected security fixes
 
+## Finance navigation icon
+- [x] Use a wallet icon for Finanças in the seller menu and homepage preview; verified both icons and signed-in navigation to /financas.
+
 ## Homepage notifications section
 - [x] Refine the phone mockup, notification hierarchy and editorial layout, only on the homepage.
 - [x] Verify the section at 1280, 768, 393 and 320 px: images render, no horizontal overflow or runtime errors; notification and payment functionality unchanged.

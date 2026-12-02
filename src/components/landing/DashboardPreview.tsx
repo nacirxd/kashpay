@@ -31,7 +31,7 @@ const navItems = [
   { key: "relatorios", icon: BarChart3, label: "Relatórios", active: false },
   { key: "disparos", icon: MessageSquare, label: "Disparos SMS", active: false },
   { key: "integracoes", icon: Link2, label: "Integrações", active: false },
-  { key: "financas", icon: DollarSign, label: "Finanças", active: false },
+  { key: "financas", icon: Wallet, label: "Finanças", active: false },
   { key: "configuracoes", icon: Settings, label: "Configurações", active: false },
 ];
 

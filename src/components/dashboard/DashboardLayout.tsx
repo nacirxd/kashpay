@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useTheme } from "@/hooks/use-theme";
 import {
   LayoutDashboard, Package, Link2, Settings, LogOut,
-  DollarSign, Menu, X, Moon, Sun, ShoppingCart, BarChart3, MessageSquare
+  Wallet, Menu, X, Moon, Sun, ShoppingCart, BarChart3, MessageSquare
 } from "lucide-react";
 
 const navItems = [
@@ -19,7 +19,7 @@ const navItems = [
   { icon: BarChart3, label: "Relatórios", path: "/relatorios" },
   { icon: MessageSquare, label: "Disparos SMS", path: "/disparos-sms" },
   { icon: Link2, label: "Integrações", path: "/integracoes" },
-  { icon: DollarSign, label: "Finanças", path: "/financas" },
+  { icon: Wallet, label: "Finanças", path: "/financas" },
   { icon: Settings, label: "Configurações", path: "/configuracoes" },
 ];
 
