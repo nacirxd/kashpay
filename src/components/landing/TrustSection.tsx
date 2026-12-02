@@ -9,7 +9,7 @@ const TrustSection = () => (
         <p className="mt-6 text-sm leading-relaxed text-brand-on-ink/65 max-w-sm">Esteja perto do seu negócio, mesmo longe da secretária. Receba avisos de vendas nos aparelhos com notificações ativadas.</p>
         <div className="kp-notifications-note"><span className="kp-notifications-note-icon"><Smartphone className="h-5 w-5" /></span><span>O seu negócio acompanha você.</span></div>
       </div>
-      <div className="kp-notification-scene" role="img" aria-label="Celular com três exemplos ilustrativos de avisos de vendas aprovadas por M-Pesa e e-Mola">
+      <div className="kp-notification-scene" role="img" aria-label="Celular com três exemplos ilustrativos de notificações: Venda Aprovada, Valor 197,00 MT">
         <div className="kp-phone-outline" aria-hidden="true">
           <div className="kp-phone-display">
             <div className="kp-phone-status"><span>9:41</span><div className="kp-phone-camera" /><span className="flex items-center gap-1"><Signal size={12} /><Wifi size={12} /><BatteryFull size={17} /></span></div>
@@ -19,13 +19,13 @@ const TrustSection = () => (
           </div>
         </div>
         <div className="kp-notification-stack" aria-hidden="true">
-          {[["M-Pesa", "Agora"], ["e-Mola", "Há pouco"], ["M-Pesa", "Hoje"]].map(([method, time], i) => (
-            <div key={`${method}-${i}`} className="kp-notification">
+          {["Agora", "Há pouco", "Hoje"].map((time) => (
+            <div key={time} className="kp-notification">
               <img src={kashpayLogo} alt="" className="kp-notification-logo" />
               <div className="min-w-0 flex-1">
                 <div className="kp-notification-meta"><span>KashPay</span><span>{time}</span></div>
-                <p className="kp-notification-title">Uma nova venda aprovada!</p>
-                <p className="kp-notification-detail">Pagamento recebido via {method}</p>
+                <p className="kp-notification-title">Venda Aprovada</p>
+                <p className="kp-notification-detail">Valor 197,00 MT</p>
               </div>
               <span className="kp-notification-check"><Check size={12} strokeWidth={2.5} /></span>
             </div>

@@ -95,7 +95,7 @@
 .fintech-public .kp-phone-bottom span { display:flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:hsl(var(--brand-on-ink) / .12); }
 .fintech-public .kp-phone-home { position:absolute; width:94px; height:4px; bottom:11px; left:50%; transform:translateX(-50%); border-radius:4px; background:hsl(var(--brand-on-ink) / .8); }
 .fintech-public .kp-notification-stack { position:absolute; width:350px; max-width:100%; top:206px; left:50%; transform:translateX(-42%); display:grid; gap:10px; }
-.fintech-public .kp-notification { display:flex; gap:10px; align-items:center; min-height:86px; padding:15px 16px; border:1px solid hsl(var(--background) / .65); background:var(--kp-notification-surface); color:hsl(var(--foreground)); border-radius:8px; box-shadow:var(--kp-notification-shadow); backdrop-filter:blur(16px); }
+.fintech-public .kp-notification { display:flex; gap:10px; align-items:center; min-height:86px; padding:15px 16px; border:1px solid hsl(var(--background) / .65); background:var(--kp-notification-surface); color:hsl(var(--foreground)); border-radius:14px; box-shadow:var(--kp-notification-shadow); backdrop-filter:blur(16px); }
 .fintech-public .kp-notification:nth-child(2) { margin-inline:10px; }
 .fintech-public .kp-notification:nth-child(3) { margin-inline:20px; opacity:.8; }
 .fintech-public .kp-notification-logo { width:34px; height:34px; border-radius:7px; flex-shrink:0; }
