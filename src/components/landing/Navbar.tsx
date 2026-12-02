@@ -8,6 +8,7 @@ const links = [
   { href: "#painel", label: "Plataforma" },
   { href: "#como-funciona", label: "Como funciona" },
   { href: "#pagamentos", label: "Pagamentos" },
+  { href: "#seguranca", label: "Segurança" },
   { href: "#faq", label: "FAQ" },
 ];
 
@@ -44,8 +45,8 @@ const Navbar = () => {
         </div>
 
         <div className="hidden lg:flex items-center gap-2">
-          <Button variant="ghost" size="sm" className="rounded-full font-semibold" onClick={() => navigate("/login")}>Entrar</Button>
-          <Button size="sm" className="rounded-full font-semibold px-5" onClick={() => navigate("/registro")}>Criar conta</Button>
+          <Button variant="ghost" size="sm" className="font-semibold" onClick={() => navigate("/login")}>Entrar</Button>
+          <Button size="sm" className="rounded-md font-semibold px-5" onClick={() => navigate("/registro")}>Criar conta</Button>
         </div>
 
         <Button variant="ghost" size="icon"
@@ -66,8 +67,8 @@ const Navbar = () => {
             </a>
           ))}
           <div className="pt-5 grid grid-cols-2 gap-3">
-            <Button variant="outline" className="rounded-full" onClick={() => { setOpen(false); navigate("/login"); }}>Entrar</Button>
-            <Button className="rounded-full" onClick={() => { setOpen(false); navigate("/registro"); }}>Criar conta</Button>
+            <Button variant="outline" className="rounded-md" onClick={() => { setOpen(false); navigate("/login"); }}>Entrar</Button>
+            <Button className="rounded-md" onClick={() => { setOpen(false); navigate("/registro"); }}>Criar conta</Button>
           </div>
         </div>
       )}

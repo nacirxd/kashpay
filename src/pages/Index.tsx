@@ -8,6 +8,8 @@ import TrustSection from "@/components/landing/TrustSection";
 import FAQSection from "@/components/landing/FAQSection";
 import CTASection from "@/components/landing/CTASection";
 import FooterSection from "@/components/landing/FooterSection";
+import SecuritySection from "@/components/landing/SecuritySection";
+import "@/components/landing/homepage.css";
 
 const Index = () => (
   <div className="fintech-theme fintech-public min-h-screen bg-background text-foreground antialiased">
@@ -19,6 +21,7 @@ const Index = () => (
       <TrustSection />
       <IntegrationsSection />
       <BenefitsSection />
+      <SecuritySection />
       <FAQSection />
       <CTASection />
     </main>

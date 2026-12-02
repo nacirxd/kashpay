@@ -11,18 +11,18 @@ const faqs = [
 ];
 
 const FAQSection = () => (
-  <section id="faq" className="py-20 md:py-28 bg-background scroll-mt-20">
+  <section id="faq" className="kp-section bg-muted/50 scroll-mt-20">
     <div className="container px-5 md:px-8 grid lg:grid-cols-[1fr_1.6fr] gap-10 lg:gap-16">
       <div>
-        <p className="text-sm font-semibold text-primary">FAQ</p>
-        <h2 className="mt-3 font-display text-3xl md:text-[2.75rem] font-bold tracking-tight leading-[1.1]">Perguntas frequentes</h2>
-        <p className="mt-4 text-muted-foreground text-lg">Pagamentos, confirmações, reembolsos e suporte.</p>
+        <p className="kp-eyebrow">06 / TUDO MAIS CLARO</p>
+        <h2 className="mt-4 font-semibold">Boas perguntas.<br />Respostas simples.</h2>
+        <p className="mt-5 text-muted-foreground text-sm leading-relaxed max-w-xs">O que você precisa saber sobre pagamentos, confirmações e a sua conta KashPay.</p>
       </div>
-      <Accordion type="single" collapsible className="space-y-3">
+      <Accordion type="single" collapsible className="border-t border-border">
         {faqs.map((f, i) => (
-          <AccordionItem key={i} value={`item-${i}`} className="border-0 rounded-lg bg-muted/60 px-5">
-            <AccordionTrigger className="text-left font-display font-semibold text-base md:text-lg py-6 hover:no-underline">{f.q}</AccordionTrigger>
-            <AccordionContent className="text-muted-foreground text-base leading-relaxed pb-6">{f.a}</AccordionContent>
+          <AccordionItem key={i} value={`item-${i}`} className="border-b border-border">
+            <AccordionTrigger className="text-left font-semibold text-sm md:text-base py-6 hover:no-underline gap-4">{f.q}</AccordionTrigger>
+            <AccordionContent className="text-muted-foreground text-sm leading-relaxed pb-6 pr-6">{f.a}</AccordionContent>
           </AccordionItem>
         ))}
       </Accordion>

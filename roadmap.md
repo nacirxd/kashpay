@@ -1,5 +1,9 @@
 # Selected security fixes
 
+## Premium public homepage
+- [x] Redesign only public homepage sections with a full-bleed visual opening, interactive platform illustration, payment notifications, methods, benefits and security.
+- [x] Verify mobile, tablet and desktop layouts, navigation, FAQ and preserved application/payment source (320, 390, 768 and 1573 px; no page errors or horizontal overflow).
+
 ## Homepage and dashboard redesign
 - [x] Refresh the homepage using supplied references, with product imagery, dashboard preview, steps, payment notifications, benefits and FAQ.
 - [x] Refresh the authenticated dashboard and navigation, preserving real data, filters and mobile menu/profile access.

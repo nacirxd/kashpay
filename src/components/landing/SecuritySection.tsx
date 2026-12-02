@@ -1,0 +1,7 @@
+import { ShieldCheck, Fingerprint, LockKeyhole, Check } from "lucide-react";
+const SecuritySection = () => (
+  <section id="seguranca" className="kp-section kp-security">
+    <div className="container px-5 md:px-8 grid md:grid-cols-[.9fr_1.1fr] gap-12 md:gap-20 items-center"><div className="kp-security-art" aria-hidden="true"><div className="kp-security-ring"><div className="kp-security-ring-inner"><ShieldCheck className="h-20 w-20 text-primary" strokeWidth={1} /></div></div><span className="kp-security-label"><LockKeyhole className="h-4 w-4 text-primary" /> Conexão protegida</span><span className="kp-security-label kp-security-label-bottom"><Check className="h-4 w-4 text-primary" /> Pagamento confirmado</span></div><div><p className="kp-eyebrow">05 / CONFIANÇA EM CADA ETAPA</p><h2 className="mt-4 font-semibold">O seu foco é criar.<br />O nosso é conectar<br />com cuidado.</h2><p className="mt-6 text-sm leading-relaxed text-muted-foreground">A aprovação de uma venda depende da confirmação do pagamento. O acesso ao material acompanha a compra, não apenas um clique.</p><div className="border-t border-border mt-8 pt-6 flex gap-4"><Fingerprint className="h-6 w-6 shrink-0 text-primary" /><div><h3 className="text-sm font-semibold">O PIN fica com o cliente.</h3><p className="text-sm text-muted-foreground leading-relaxed mt-2">A confirmação é feita na carteira móvel. A KashPay não pede o PIN no formulário de checkout.</p></div></div></div></div>
+  </section>
+);
+export default SecuritySection;

@@ -7,7 +7,7 @@ const FooterSection = () => (
       <div className="space-y-3 sm:col-span-2 lg:col-span-1">
         <div className="flex items-center gap-2.5">
           <img src={kashpayLogo} alt="" width={28} height={28} className="h-7 w-7 rounded-lg" loading="lazy" />
-          <span className="font-display font-bold">KashPay</span>
+          <span className="font-display font-semibold text-xl">KashPay</span>
         </div>
         <p className="text-sm text-muted-foreground max-w-xs leading-relaxed">Pagamentos digitais com M-Pesa e e-Mola em Moçambique.</p>
       </div>
@@ -16,6 +16,7 @@ const FooterSection = () => (
         <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
           <li><a href="#como-funciona" className="hover:text-foreground">Como funciona</a></li>
           <li><a href="#pagamentos" className="hover:text-foreground">Métodos de pagamento</a></li>
+          <li><a href="#seguranca" className="hover:text-foreground">Segurança</a></li>
           <li><a href="#faq" className="hover:text-foreground">FAQ</a></li>
         </ul>
       </div>

@@ -3,4 +3,5 @@
 - Payment webhooks fail closed when their signing secret is missing; why: unsigned callbacks could approve unpaid sales.
 - Seller registration uses the standard Auth signUp endpoint, with profile status remaining pending and ProtectedRoute enforcing approval; why: registration must not depend on the legacy WhatsApp OTP service or grant dashboard access.
 - Scope homepage and dashboard redesign tokens under `.fintech-theme`; why: shared CSS must not restyle checkout or payment fields.
+- Keep public-homepage composition styles scoped to `.fintech-public` in its landing stylesheet; why: homepage-only redesigns must not change dashboard presentation or application flows.
 - Dashboard balance is a read-only projection of the existing Finances release and withdrawal rules; why: the overview must not introduce a different withdrawable balance.
