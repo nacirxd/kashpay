@@ -313,7 +313,7 @@ const Checkout = () => {
       attempts++;
       try {
         const { data } = await supabase.functions.invoke("zenofy-check-status", {
-          body: { sale_id: saleId },
+          body: { sale_id: saleId, buyer_token: buyerTokenRef.current },
         });
         if (cancelled) return;
         if (data?.status === "approved") {
@@ -443,7 +443,7 @@ const Checkout = () => {
     for (let i = 0; i < maxAttempts; i++) {
       try {
         const { data } = await supabase.functions.invoke("zenofy-check-status", {
-          body: { sale_id: saleId },
+          body: { sale_id: saleId, buyer_token: buyerTokenRef.current },
         });
         if (data?.status === "approved") {
           setConfirmed(saleId); return true;
@@ -571,7 +571,7 @@ const Checkout = () => {
           }
           if (data?.found && data.sale_id && data.status === "pending") {
             const { data: z } = await supabase.functions.invoke("zenofy-check-status", {
-              body: { sale_id: data.sale_id },
+              body: { sale_id: data.sale_id, buyer_token: buyerTokenRef.current },
             });
             if (z?.status === "approved") { setConfirmed(data.sale_id); return true; }
           }

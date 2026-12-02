@@ -9,6 +9,7 @@ import { deliverOrderBump } from '../_shared/orderBump.ts'
 import { sendMetaPurchase } from '../_shared/metaCapi.ts'
 import { resolveAccessUrl } from '../_shared/deliveryAccess.ts'
 import { sendAppEmail } from '../_shared/sendAppEmail.ts'
+import { validBuyerToken } from '../_shared/buyerGuard.ts'
 
 const ZENOFY_BASE = 'https://api.zenofy.io'
 const DEFAULT_SMS_WEBHOOK_URL = 'https://zenofyetsembasms.online/api/public/tsemba/webhook'
@@ -192,16 +193,23 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}))
     const saleId = (body as any)?.sale_id
     const reconcile = Boolean((body as any)?.reconcile) || !saleId
-    const srk = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-    const trusted = (req.headers.get('x-internal-key') || '') === srk
+    const srk = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+    const trusted = Boolean(srk) && req.headers.get('x-internal-key') === srk
+    const buyerToken = validBuyerToken(body.buyer_token)
+    if (!trusted && (!saleId || !buyerToken)) return json({ error: 'Não autorizado' }, 401)
+    if (saleId && (typeof saleId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(saleId))) {
+      return json({ error: 'Pedido inválido' }, 400)
+    }
     const forceApprove = trusted && Boolean((body as any)?.force_approve)
 
     let sales: any[] = []
     if (saleId) {
-      const { data } = await supabase.from('sales').select(COLS).eq('id', String(saleId)).maybeSingle()
+      let query = supabase.from('sales').select(COLS).eq('id', saleId)
+      if (!trusted) query = query.eq('access_token', buyerToken)
+      const { data } = await query.maybeSingle()
       if (!data) return json({ error: 'Venda não encontrada' }, 404)
       sales = [data]
-    } else if (reconcile) {
+    } else if (reconcile && trusted) {
       const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
       const { data } = await supabase
         .from('sales').select(COLS)
