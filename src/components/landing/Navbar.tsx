@@ -5,9 +5,9 @@ import { Menu, X } from "lucide-react";
 import { useState, useEffect } from "react";
 
 const links = [
-  { href: "#inicio", label: "Início" },
+  { href: "#painel", label: "Plataforma" },
   { href: "#como-funciona", label: "Como funciona" },
-  { href: "#pagamentos", label: "Métodos de pagamento" },
+  { href: "#pagamentos", label: "Pagamentos" },
   { href: "#faq", label: "FAQ" },
 ];
 
@@ -37,7 +37,7 @@ const Navbar = () => {
 
         <div className="hidden lg:flex items-center gap-1 text-sm font-medium text-muted-foreground">
           {links.map((l) => (
-            <a key={l.href} href={l.href} className="rounded-full px-4 py-2 hover:text-foreground hover:bg-muted/70 transition-colors">
+            <a key={l.href} href={l.href} className="px-4 py-2 hover:text-foreground transition-colors">
               {l.label}
             </a>
           ))}
@@ -48,14 +48,14 @@ const Navbar = () => {
           <Button size="sm" className="rounded-full font-semibold px-5" onClick={() => navigate("/registro")}>Criar conta</Button>
         </div>
 
-        <button
-          className="lg:hidden -mr-2 p-2 rounded-full hover:bg-muted transition-colors"
+        <Button variant="ghost" size="icon"
+          className="lg:hidden"
           onClick={() => setOpen(!open)}
           aria-label={open ? "Fechar menu" : "Abrir menu"}
           aria-expanded={open}
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        </Button>
       </nav>
 
       {open && (

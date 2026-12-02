@@ -1,3 +1,4 @@
+import DashboardPreview from "@/components/landing/DashboardPreview";
 import Navbar from "@/components/landing/Navbar";
 import HeroSection from "@/components/landing/HeroSection";
 import IntegrationsSection from "@/components/landing/IntegrationsSection";
@@ -9,14 +10,15 @@ import CTASection from "@/components/landing/CTASection";
 import FooterSection from "@/components/landing/FooterSection";
 
 const Index = () => (
-  <div className="min-h-screen bg-background text-foreground font-body antialiased">
+  <div className="fintech-theme fintech-public min-h-screen bg-background text-foreground antialiased">
     <Navbar />
     <main>
       <HeroSection />
-      <IntegrationsSection />
-      <BenefitsSection />
+      <DashboardPreview />
       <HowItWorksSection />
       <TrustSection />
+      <IntegrationsSection />
+      <BenefitsSection />
       <FAQSection />
       <CTASection />
     </main>

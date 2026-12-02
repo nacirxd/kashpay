@@ -1,9 +1,11 @@
+import { Link } from "react-router-dom";
 import { useEffect, useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { TrendingUp, DollarSign, Eye, ShoppingBag, XCircle, Calendar, ArrowUpRight, ArrowDownRight, CreditCard, Wallet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import { dashboardBalance } from "@/lib/dashboardBalance";
 import { formatMZN } from "@/lib/currency";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -19,11 +21,13 @@ import { toMozambiqueDate, formatDateMZ } from "@/lib/timezone";
 type DateRange = { from: Date; to: Date };
 type FilterPreset = "all" | "today" | "7d" | "30d" | "custom";
 
-const COLORS = ["hsl(160,84%,39%)", "hsl(200,80%,50%)", "hsl(40,90%,55%)", "hsl(280,60%,55%)", "hsl(350,70%,55%)"];
+const COLORS = [1, 2, 3, 4, 5].map((n) => `hsl(var(--chart-${n}))`);
 
 const Dashboard = () => {
   const { user } = useAuth();
   const [allSales, setAllSales] = useState<any[]>([]);
+  const [withdrawals, setWithdrawals] = useState<{ status: string; valor: number }[]>([]);
+  const [balanceLoaded, setBalanceLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
   const [preset, setPreset] = useState<FilterPreset>("all");
   const [customRange, setCustomRange] = useState<DateRange>({ from: subDays(new Date(), 30), to: new Date() });
@@ -57,6 +61,12 @@ const Dashboard = () => {
       const { data: salesData } = await supabase
         .from("sales").select("*, products!sales_product_id_fkey(nome)").eq("user_id", user.id).order("created_at", { ascending: false });
       setAllSales(salesData || []);
+      const { data: withdrawalData, error: withdrawalError } = await supabase.from("withdrawals")
+        .select("status, valor").eq("user_id", user.id);
+      if (!withdrawalError) {
+        setWithdrawals(withdrawalData || []);
+        setBalanceLoaded(true);
+      }
       setLoading(false);
     };
     fetchData();
@@ -133,13 +143,9 @@ const Dashboard = () => {
     paypay: "PayPay",
   };
   const PAYMENT_COLORS: Record<string, string> = {
-    mpesa: "#ef4444",
-    emola: "#f59e0b",
-    referencia: "#3b82f6",
-    multicaixa_express: "#f97316",
-    mcx_express: "#f97316",
-    paypay: "#10b981",
-    default: "#6366f1",
+    mpesa: "hsl(var(--chart-5))", emola: "hsl(var(--chart-3))",
+    referencia: "hsl(var(--chart-2))", multicaixa_express: "hsl(var(--chart-3))",
+    mcx_express: "hsl(var(--chart-3))", paypay: "hsl(var(--primary))", default: "hsl(var(--chart-4))",
   };
 
   const paymentChannels = useMemo(() => {
@@ -160,9 +166,9 @@ const Dashboard = () => {
 
   const statCards = [
     { label: "Receita total", value: formatMZN(stats.receita), icon: DollarSign, accent: "from-primary/20 to-primary/5", iconColor: "text-primary" },
-    { label: "Vendas", value: stats.vendas.toString(), icon: ShoppingBag, accent: "from-blue-500/20 to-blue-500/5", iconColor: "text-blue-500" },
-    { label: "Ticket médio", value: formatMZN(stats.ticket), icon: TrendingUp, accent: "from-amber-500/20 to-amber-500/5", iconColor: "text-amber-500" },
-    { label: "Conversão", value: `${stats.conversao.toFixed(1)}%`, icon: Eye, accent: "from-violet-500/20 to-violet-500/5", iconColor: "text-violet-500", good: stats.conversao > 50 },
+    { label: "Vendas", value: stats.vendas.toString(), icon: ShoppingBag, accent: "from-blue-500/20 to-blue-500/5", iconColor: "text-chart-2" },
+    { label: "Ticket médio", value: formatMZN(stats.ticket), icon: TrendingUp, accent: "from-amber-500/20 to-amber-500/5", iconColor: "text-warning" },
+    { label: "Conversão", value: `${stats.conversao.toFixed(1)}%`, icon: Eye, accent: "from-violet-500/20 to-violet-500/5", iconColor: "text-chart-4", good: stats.conversao > 50 },
     { label: "Abandono", value: `${stats.abandono.toFixed(1)}%`, icon: XCircle, accent: "from-destructive/20 to-destructive/5", iconColor: "text-destructive", good: stats.abandono < 50 },
   ];
 
@@ -191,15 +197,15 @@ const Dashboard = () => {
       {/* Header with filters */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">Visão geral</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Visão geral do seu negócio
+            Resultados e atividade do seu negócio
           </p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex flex-wrap items-center gap-1.5 bg-muted/50 rounded-xl p-1 max-w-full">
           {presets.map((p) => (
-            <button
+            <Button variant="ghost" size="sm"
               key={p.value}
               onClick={() => setPreset(p.value)}
               className={cn(
@@ -210,15 +216,15 @@ const Dashboard = () => {
               )}
             >
               {p.label}
-            </button>
+            </Button>
           ))}
           {preset === "custom" && (
             <Popover>
               <PopoverTrigger asChild>
-                <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-background shadow-sm text-foreground">
+                <Button variant="outline" size="sm" className="flex items-center gap-1.5 text-xs">
                   <Calendar className="h-3 w-3" />
                   {format(customRange.from, "dd/MM")} – {format(customRange.to, "dd/MM")}
-                </button>
+                </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="end">
                 <CalendarWidget
@@ -242,18 +248,22 @@ const Dashboard = () => {
         </div>
       ) : (
         <div className="space-y-6">
+          <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 border-b border-border pb-7">
+            <div><p className="flex items-center gap-2 text-sm text-muted-foreground"><Wallet className="h-4 w-4 text-primary" /> Saldo disponível</p><p className="mt-2 text-3xl font-semibold">{balanceLoaded ? formatMZN(dashboardBalance(allSales, withdrawals)) : "—"}</p><p className="mt-2 text-xs text-muted-foreground">Valores liberados para saque</p></div>
+            <div className="flex flex-wrap gap-3"><Button variant="outline" asChild><Link to="/produtos/novo"><ShoppingBag className="h-4 w-4 mr-2" /> Criar produto</Link></Button><Button className="gap-2" asChild><Link to="/financas">Ver finanças <ArrowUpRight className="h-4 w-4" /></Link></Button></div>
+          </section>
           {/* Stat cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 xl:grid-cols-5 gap-3 sm:gap-4">
             {statCards.map((stat, i) => (
               <motion.div
                 key={stat.label}
-                className="relative overflow-hidden rounded-2xl border border-border/40 bg-card p-5 shadow-soft group hover:shadow-card transition-shadow"
+                className="relative overflow-hidden rounded-lg border border-border bg-card p-4 sm:p-5 shadow-soft group hover:shadow-card transition-shadow"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.06, duration: 0.4 }}
               >
                 {/* Gradient accent bg */}
-                <div className={cn("absolute inset-0 bg-gradient-to-br opacity-60", stat.accent)} />
+                
                 <div className="relative">
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-xs font-medium text-muted-foreground">{stat.label}</span>
@@ -261,7 +271,7 @@ const Dashboard = () => {
                       <stat.icon className="h-4 w-4" />
                     </div>
                   </div>
-                  <div className="text-2xl font-bold tracking-tight">{stat.value}</div>
+                  <div className="text-base sm:text-xl font-semibold break-words">{stat.value}</div>
                 </div>
               </motion.div>
             ))}
@@ -270,7 +280,7 @@ const Dashboard = () => {
           {/* Charts row */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <motion.div
-              className="lg:col-span-2 rounded-2xl border border-border/40 bg-card p-6 shadow-soft"
+              className="lg:col-span-2 rounded-lg border border-border bg-card p-6 shadow-soft"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
@@ -291,22 +301,22 @@ const Dashboard = () => {
                   <AreaChart data={dailyData}>
                     <defs>
                       <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="hsl(160,84%,39%)" stopOpacity={0.25} />
-                        <stop offset="100%" stopColor="hsl(160,84%,39%)" stopOpacity={0} />
+                        <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.25} />
+                        <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
                     <XAxis dataKey="name" tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} />
                     <Tooltip formatter={tooltipFormatter} contentStyle={CustomTooltipStyle} />
-                    <Area type="monotone" dataKey="value" stroke="hsl(160,84%,39%)" fill="url(#colorRev)" strokeWidth={2.5} dot={false} activeDot={{ r: 5, fill: "hsl(160,84%,39%)", strokeWidth: 2, stroke: "hsl(var(--background))" }} />
+                    <Area type="monotone" dataKey="value" stroke="hsl(var(--primary))" fill="url(#colorRev)" strokeWidth={2.5} dot={false} activeDot={{ r: 5, fill: "hsl(var(--primary))", strokeWidth: 2, stroke: "hsl(var(--background))" }} />
                   </AreaChart>
                 </ResponsiveContainer>
               )}
             </motion.div>
 
             <motion.div
-              className="rounded-2xl border border-border/40 bg-card p-6 shadow-soft"
+              className="rounded-lg border border-border bg-card p-6 shadow-soft"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.35 }}
@@ -337,7 +347,7 @@ const Dashboard = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {utmCampaignData.length > 0 && (
               <motion.div
-                className="rounded-2xl border border-border/40 bg-card p-6 shadow-soft"
+                className="rounded-lg border border-border bg-card p-6 shadow-soft"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.37 }}
@@ -352,7 +362,7 @@ const Dashboard = () => {
                     <XAxis dataKey="name" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} />
                     <Tooltip contentStyle={CustomTooltipStyle} />
-                    <Bar dataKey="value" fill="hsl(200,80%,50%)" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="value" fill="hsl(var(--chart-2))" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </motion.div>
@@ -364,7 +374,7 @@ const Dashboard = () => {
           {/* Payment channels + Financial summary */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <motion.div
-              className="rounded-2xl border border-border/40 bg-card p-6 shadow-soft"
+              className="rounded-lg border border-border bg-card p-6 shadow-soft"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.42 }}
@@ -419,7 +429,7 @@ const Dashboard = () => {
             </motion.div>
 
             <motion.div
-              className="rounded-2xl border border-border/40 bg-card p-6 shadow-soft"
+              className="rounded-lg border border-border bg-card p-6 shadow-soft"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.44 }}
@@ -437,7 +447,7 @@ const Dashboard = () => {
                 </div>
                 <div className="flex justify-between items-center pb-3 border-b border-border/40">
                   <span className="text-muted-foreground">Venda Indirecta (Meus Afiliados):</span>
-                  <span className="font-bold text-violet-500">{formatMZN(0)}</span>
+                  <span className="font-bold text-chart-4">{formatMZN(0)}</span>
                 </div>
                 <div className="flex justify-between items-center pb-3 border-b border-border/40">
                   <span className="text-muted-foreground">Ganhos como Afiliado:</span>
@@ -465,14 +475,15 @@ const Dashboard = () => {
 
           {/* Recent sales */}
           <motion.div
-            className="rounded-2xl border border-border/40 bg-card shadow-soft overflow-hidden"
+            className="rounded-lg border border-border bg-card shadow-soft overflow-hidden"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.45 }}
           >
-            <div className="p-6 pb-4">
-              <h3 className="text-sm font-semibold">Vendas recentes</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">Últimas transações registadas</p>
+            <div className="flex items-center justify-between gap-3 p-6 pb-4">
+              <div><h3 className="text-sm font-semibold">Vendas recentes</h3>
+              <p className="text-xs text-muted-foreground mt-0.5">Últimas transações registadas</p></div>
+              <Button variant="ghost" size="sm" asChild><Link to="/vendas">Ver todas <ArrowUpRight className="ml-1 h-4 w-4" /></Link></Button>
             </div>
             {filteredSales.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
@@ -484,30 +495,30 @@ const Dashboard = () => {
                 {filteredSales.slice(0, 8).map((sale, i) => (
                   <motion.div
                     key={sale.id}
-                    className="flex items-center justify-between px-6 py-4 hover:bg-muted/30 transition-colors"
+                    className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 hover:bg-muted/30 transition-colors"
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.5 + i * 0.03 }}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
                       <div className={cn(
                         "h-9 w-9 rounded-xl flex items-center justify-center text-xs font-bold",
-                        sale.status === "approved" ? "bg-primary/10 text-primary" : sale.status === "pending" ? "bg-amber-500/10 text-amber-500" : "bg-destructive/10 text-destructive"
+                        sale.status === "approved" ? "bg-primary/10 text-primary" : sale.status === "pending" ? "bg-warning/10 text-warning" : "bg-destructive/10 text-destructive"
                       )}>
                         {sale.status === "approved" ? <ArrowUpRight className="h-4 w-4" /> : sale.status === "pending" ? <DollarSign className="h-4 w-4" /> : <ArrowDownRight className="h-4 w-4" />}
                       </div>
-                      <div>
-                        <p className="text-sm font-medium">{(sale.products as any)?.nome || "Produto"}</p>
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium break-words">{(sale.products as any)?.nome || "Produto"}</p>
                         <p className="text-xs text-muted-foreground">{formatDateMZ(sale.created_at)}</p>
                       </div>
                     </div>
-                    <div className="text-right">
+                    <div className="shrink-0 text-right">
                       <p className="text-sm font-semibold">{formatMZN(Number(sale.valor))}</p>
                       <span className={cn(
                         "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                        sale.status === "approved" ? "bg-primary/10 text-primary" : sale.status === "pending" ? "bg-amber-500/10 text-amber-500" : "bg-destructive/10 text-destructive"
+                        sale.status === "approved" ? "bg-primary/10 text-primary" : sale.status === "pending" ? "bg-warning/10 text-warning" : "bg-destructive/10 text-destructive"
                       )}>
-                        {sale.status === "approved" ? "Aprovado" : sale.status === "pending" ? "Pendente" : sale.status === "refunded" ? "Reembolsado" : sale.status}
+                        {sale.status === "approved" ? "Aprovado" : sale.status === "pending" ? "Pendente" : sale.status === "refunded" ? "Reembolsado" : sale.status === "failed" ? "Falhado" : sale.status}
                       </span>
                     </div>
                   </motion.div>

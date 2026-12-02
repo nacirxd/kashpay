@@ -11,16 +11,16 @@ const faqs = [
 ];
 
 const FAQSection = () => (
-  <section id="faq" className="py-20 md:py-28 bg-muted/40 scroll-mt-20">
+  <section id="faq" className="py-20 md:py-28 bg-background scroll-mt-20">
     <div className="container px-5 md:px-8 grid lg:grid-cols-[1fr_1.6fr] gap-10 lg:gap-16">
       <div>
         <p className="text-sm font-semibold text-primary">FAQ</p>
         <h2 className="mt-3 font-display text-3xl md:text-[2.75rem] font-bold tracking-tight leading-[1.1]">Perguntas frequentes</h2>
         <p className="mt-4 text-muted-foreground text-lg">Pagamentos, confirmações, reembolsos e suporte.</p>
       </div>
-      <Accordion type="single" collapsible className="divide-y divide-border/70 border-y border-border/70">
+      <Accordion type="single" collapsible className="space-y-3">
         {faqs.map((f, i) => (
-          <AccordionItem key={i} value={`item-${i}`} className="border-0">
+          <AccordionItem key={i} value={`item-${i}`} className="border-0 rounded-lg bg-muted/60 px-5">
             <AccordionTrigger className="text-left font-display font-semibold text-base md:text-lg py-6 hover:no-underline">{f.q}</AccordionTrigger>
             <AccordionContent className="text-muted-foreground text-base leading-relaxed pb-6">{f.a}</AccordionContent>
           </AccordionItem>

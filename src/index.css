@@ -2,8 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+
 
 @layer base {
   :root {
@@ -131,4 +131,76 @@
 @layer base {
   html, body { overflow-x: hidden; max-width: 100%; }
   img, video { max-width: 100%; }
+}
+
+/* Scoped fintech theme: checkout retains the existing application tokens. */
+.fintech-theme {
+  --primary: 164 100% 36.1%;
+  --primary-foreground: 0 0% 100%;
+  --foreground: 220 46% 12%;
+  --background: 0 0% 100%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 46% 12%;
+  --muted: 220 23% 97%;
+  --muted-foreground: 220 13% 45%;
+  --accent: 164 65% 95%;
+  --accent-foreground: 164 100% 26%;
+  --border: 220 22% 91%;
+  --input: 220 22% 88%;
+  --ring: 164 100% 36.1%;
+  --sidebar-background: 0 0% 100%;
+  --sidebar-foreground: 220 46% 12%;
+  --sidebar-primary: 164 100% 30%;
+  --sidebar-accent: 164 65% 95%;
+  --sidebar-border: 220 22% 91%;
+  --brand-ink: 220 46% 12%;
+  --brand-on-ink: 0 0% 100%;
+  --brand-mint: 162 76% 72%;
+  --chart-1: 164 100% 36.1%;
+  --chart-2: 207 76% 52%;
+  --chart-3: 40 92% 51%;
+  --chart-4: 220 46% 22%;
+  --chart-5: 351 72% 56%;
+  --warning: 35 90% 38%;
+  --shadow-card: 0 8px 32px hsl(220 46% 12% / .045);
+  font-family: 'Inter', system-ui, sans-serif;
+  letter-spacing: 0;
+}
+.dark .fintech-theme:not(.fintech-public) {
+  --foreground: 220 15% 94%;
+  --background: 220 22% 7%;
+  --card: 220 20% 10%;
+  --card-foreground: 220 15% 94%;
+  --muted: 220 18% 13%;
+  --muted-foreground: 220 13% 64%;
+  --accent: 164 28% 14%;
+  --accent-foreground: 164 65% 64%;
+  --border: 220 18% 19%;
+  --input: 220 18% 24%;
+  --sidebar-background: 220 20% 9%;
+  --sidebar-foreground: 220 15% 94%;
+  --sidebar-accent: 164 28% 14%;
+  --sidebar-primary: 164 65% 64%;
+  --sidebar-border: 220 18% 19%;
+  --warning: 40 85% 62%;
+}
+.fintech-public .container { max-width: 1180px; }
+.fintech-public .font-display { font-family: 'Inter', system-ui, sans-serif; letter-spacing: 0; }
+.fintech-public h2 { font-size: 36px; line-height: 1.2; letter-spacing: 0; }
+.fintech-public h3 { letter-spacing: 0; }
+.fintech-public section { scroll-margin-top: 90px; }
+.fintech-public .rounded-3xl { border-radius: 16px; }
+.fintech-public .rounded-2xl { border-radius: 12px; }
+.fintech-dashboard .rounded-2xl { border-radius: 8px; }
+.fintech-dashboard .tracking-tight, .fintech-public .tracking-tight { letter-spacing: 0; }
+.fintech-hero { height: 620px; }
+.fintech-hero-image { object-position: center; }
+.fintech-dashboard .recharts-wrapper { max-width: 100%; }
+@media(max-width: 767px) {
+  .fintech-public h2 { font-size: 28px; }
+  .fintech-hero { height: 700px; }
+  .fintech-hero-image { height: 300px; object-position: 79% center; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .fintech-theme *, .fintech-theme *::before, .fintech-theme *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

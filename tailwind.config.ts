@@ -19,6 +19,11 @@ export default {
     },
     extend: {
       colors: {
+        "brand-ink": "hsl(var(--brand-ink))",
+        "brand-on-ink": "hsl(var(--brand-on-ink))",
+        "brand-mint": "hsl(var(--brand-mint))",
+        warning: "hsl(var(--warning))",
+        chart: { 1: "hsl(var(--chart-1))", 2: "hsl(var(--chart-2))", 3: "hsl(var(--chart-3))", 4: "hsl(var(--chart-4))", 5: "hsl(var(--chart-5))" },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

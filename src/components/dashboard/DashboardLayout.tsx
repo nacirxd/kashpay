@@ -100,13 +100,13 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   };
 
   return (
-    <div className="flex h-[100dvh] w-full overflow-hidden bg-muted/30">
+    <div className="fintech-theme fintech-dashboard flex h-[100dvh] w-full overflow-hidden bg-muted/50 text-foreground">
       <aside id="dashboard-navigation" className={`
-        fixed inset-y-0 left-0 z-50 w-64 bg-sidebar text-sidebar-foreground border-r border-sidebar-border transform transition-transform duration-200
+        fixed inset-y-0 left-0 z-50 w-60 bg-sidebar text-sidebar-foreground border-r border-sidebar-border transform transition-transform duration-200
         ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
         lg:relative lg:translate-x-0 lg:shrink-0
       `}>
-        <div className="flex h-16 items-center gap-2 px-6 border-b border-sidebar-border">
+        <div className="flex h-20 items-center gap-2 px-6 border-b border-sidebar-border">
           <img src={kashpayLogo} alt="KashPay" className="h-8 w-8 rounded-lg" />
           <span className="font-bold text-lg text-sidebar-foreground">KashPay</span>
            <Button variant="ghost" size="icon" className="lg:hidden ml-auto" aria-label="Fechar menu" onClick={() => setSidebarOpen(false)}>
@@ -115,16 +115,17 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         </div>
 
         <nav className="p-4 space-y-1">
+          <p className="px-3 pb-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Seu negócio</p>
           {navItems.map((item) => {
             const isActive = location.pathname === item.path || location.pathname.startsWith(item.path + "/");
             return (
-              <button
+              <Button variant="ghost"
                 key={item.label}
                 onClick={() => {
                   navigate(item.path);
                   setSidebarOpen(false);
                 }}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                className={`w-full justify-start flex items-center gap-3 px-3 h-10 rounded-lg text-sm font-medium transition-colors ${
                   isActive
                     ? "bg-sidebar-accent text-sidebar-primary"
                     : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground"
@@ -132,19 +133,19 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
               >
                 <item.icon className="h-4 w-4" />
                 {item.label}
-              </button>
+              </Button>
             );
           })}
         </nav>
 
         <div className="absolute bottom-4 left-4 right-4">
-          <button
+          <Button variant="ghost"
             onClick={handleSignOut}
-            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-accent transition-colors"
+            className="w-full justify-start flex items-center gap-3 px-3 h-10 rounded-lg text-sm text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-accent transition-colors"
           >
             <LogOut className="h-4 w-4" />
             Sair
-          </button>
+          </Button>
         </div>
       </aside>
 
@@ -153,7 +154,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
       )}
 
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="z-30 flex min-h-16 shrink-0 items-center justify-between gap-1 border-b border-border bg-background px-2 pt-[env(safe-area-inset-top)] sm:px-6">
+        <header className="z-30 flex min-h-20 shrink-0 items-center justify-between gap-1 border-b border-border bg-background px-2 pt-[env(safe-area-inset-top)] sm:px-6">
           <div className="flex min-w-0 items-center gap-1 sm:gap-3">
             <Button variant="ghost" size="icon" className="lg:hidden shrink-0" aria-label="Abrir menu" aria-controls="dashboard-navigation" aria-expanded={sidebarOpen} title="Abrir menu" onClick={() => setSidebarOpen(true)}>
               <Menu className="h-5 w-5" />
@@ -179,7 +180,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
             >
               {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
-            <div className={`hidden md:flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${tier.bg} ${tier.color}`}>
+            <div className={`hidden md:flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold bg-accent text-accent-foreground`}>
               <span>{tier.icon}</span>
               {tier.label}
               <span className="font-normal opacity-70">MT {formatTierValue(tier.min)} – {formatTierValue(tier.max)}</span>
@@ -197,7 +198,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
           </div>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-7 lg:p-9">{children}</div>
       </main>
     </div>
   );

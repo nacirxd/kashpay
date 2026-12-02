@@ -14,10 +14,10 @@ const IntegrationsSection = () => (
         <div>
           <p className="text-sm font-semibold text-primary">Métodos de pagamento</p>
           <h2 className="mt-3 font-display text-3xl md:text-[2.75rem] font-bold tracking-tight leading-[1.1]">
-            As carteiras que os seus clientes já usam.
+            Do pagamento ao seu saldo.
           </h2>
           <p className="mt-4 text-muted-foreground text-lg leading-relaxed">
-            Sem cartão, sem conta bancária. Basta o número de telemóvel e o PIN.
+            Receba pelas carteiras que seus clientes já usam. Consulte o saldo e solicite saques em MZN no painel, conforme o prazo de liberação.
           </p>
         </div>
 
@@ -25,7 +25,7 @@ const IntegrationsSection = () => (
           {methods.map((m, i) => (
             <motion.article
               key={m.name}
-              className="group rounded-3xl border border-border/70 bg-card p-7 transition-all hover:-translate-y-1 hover:shadow-elevated"
+              className="group rounded-xl border border-border/70 bg-card p-7 transition-all hover:-translate-y-1 hover:shadow-elevated"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
