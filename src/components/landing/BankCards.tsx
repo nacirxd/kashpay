@@ -9,7 +9,7 @@ function EMVChip() {
   return <span className="kp-emv" aria-hidden="true"><span className="kp-emv-core" />{Array.from({ length: 6 }, (_, i) => <span className={`kp-emv-pad kp-emv-pad-${i + 1}`} key={i} />)}</span>;
 }
 
-function CardFace({ edition, variant, name }: { edition: string; variant: string; name: string }) {
+function CardFace({ edition, variant, name, lastDigits = "3749" }: { edition: string; variant: string; name: string; lastDigits?: string }) {
   return (
     <div className={`kp-bank-card kp-bank-card--${variant}`} role="img" aria-label={`Cartão virtual KashPay ${edition} de ${name}, acabamento metálico e chip EMV`}>
       <div className="kp-card-grain" aria-hidden="true" />
@@ -17,7 +17,7 @@ function CardFace({ edition, variant, name }: { edition: string; variant: string
       <div className="kp-card-chip-row"><EMVChip /><span className="kp-contactless" aria-hidden="true"><i /><i /><i /></span></div>
       <div className="kp-card-bottom">
         <span className="kp-card-edition">{name}</span>
-        <span className="kp-card-number" aria-hidden="true"><span>4430</span><span className="kp-card-number-mask">••••</span><span className="kp-card-number-mask">••••</span><span>3749</span></span>
+        <span className="kp-card-number" aria-hidden="true"><span>4430</span><span className="kp-card-number-mask">••••</span><span className="kp-card-number-mask">••••</span><span>{lastDigits}</span></span>
         <span className="kp-card-detail">{edition}</span>
       </div>
       <span className="kp-card-edge" aria-hidden="true" />
@@ -27,7 +27,7 @@ function CardFace({ edition, variant, name }: { edition: string; variant: string
 
 export function EmeraldCard() { return <CardFace edition="Emerald" variant="emerald" name="Kollan" />; }
 export function MidnightCard() { return <CardFace edition="Midnight" variant="midnight" name="Norberto" />; }
-export function PlatinumCard() { return <CardFace edition="Platinum" variant="platinum" name="Agostinho" />; }
+export function PlatinumCard() { return <CardFace edition="Platinum" variant="platinum" name="Agostinho" lastDigits="7394" />; }
 
 export default function BankCards() {
   const scene = useRef<HTMLDivElement>(null);
