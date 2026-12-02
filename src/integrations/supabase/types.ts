@@ -21,6 +21,7 @@ export type Database = {
           id: string
           session_token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string
@@ -42,6 +43,7 @@ export type Database = {
           updated_at: string
           value: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           key: string
@@ -67,6 +69,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -99,6 +102,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -127,6 +131,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -152,6 +157,7 @@ export type Database = {
           tipo: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           config?: Json | null
@@ -179,6 +185,7 @@ export type Database = {
           id: string
           phone: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           code_hash: string
@@ -216,7 +223,7 @@ export type Database = {
           order_bump_price: number | null
           order_bump_product_id: string | null
           order_bump_title: string | null
-          order_bumps: Json
+          order_bumps: NonNullable<Json>
           payment_methods: string[]
           preco: number
           status: string
@@ -224,11 +231,12 @@ export type Database = {
           support_phone: string | null
           tipo: string
           upsell_url: string | null
-          upsell_urls: Json
+          upsell_urls: NonNullable<Json>
           user_id: string
           webhook_url: string | null
           zenofy_product_id: string | null
         }
+        ComputedFields: never
         Insert: {
           categoria?: string | null
           created_at?: string
@@ -247,7 +255,7 @@ export type Database = {
           order_bump_price?: number | null
           order_bump_product_id?: string | null
           order_bump_title?: string | null
-          order_bumps?: Json
+          order_bumps?: NonNullable<Json>
           payment_methods?: string[]
           preco?: number
           status?: string
@@ -255,7 +263,7 @@ export type Database = {
           support_phone?: string | null
           tipo?: string
           upsell_url?: string | null
-          upsell_urls?: Json
+          upsell_urls?: NonNullable<Json>
           user_id: string
           webhook_url?: string | null
           zenofy_product_id?: string | null
@@ -278,7 +286,7 @@ export type Database = {
           order_bump_price?: number | null
           order_bump_product_id?: string | null
           order_bump_title?: string | null
-          order_bumps?: Json
+          order_bumps?: NonNullable<Json>
           payment_methods?: string[]
           preco?: number
           status?: string
@@ -286,7 +294,7 @@ export type Database = {
           support_phone?: string | null
           tipo?: string
           upsell_url?: string | null
-          upsell_urls?: Json
+          upsell_urls?: NonNullable<Json>
           user_id?: string
           webhook_url?: string | null
           zenofy_product_id?: string | null
@@ -319,6 +327,7 @@ export type Database = {
           telefone: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           banco_conta?: string | null
@@ -364,6 +373,7 @@ export type Database = {
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -387,7 +397,7 @@ export type Database = {
           access_token: string | null
           bump_product_id: string | null
           bump_valor: number | null
-          bumps: Json
+          bumps: NonNullable<Json>
           buyer_email: string | null
           buyer_name: string | null
           buyer_whatsapp: string | null
@@ -412,11 +422,12 @@ export type Database = {
           wa_recovery_sent_at: string | null
           zenofy_checkout_id: string | null
         }
+        ComputedFields: never
         Insert: {
           access_token?: string | null
           bump_product_id?: string | null
           bump_valor?: number | null
-          bumps?: Json
+          bumps?: NonNullable<Json>
           buyer_email?: string | null
           buyer_name?: string | null
           buyer_whatsapp?: string | null
@@ -445,7 +456,7 @@ export type Database = {
           access_token?: string | null
           bump_product_id?: string | null
           bump_valor?: number | null
-          bumps?: Json
+          bumps?: NonNullable<Json>
           buyer_email?: string | null
           buyer_name?: string | null
           buyer_whatsapp?: string | null
@@ -501,6 +512,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -540,6 +552,7 @@ export type Database = {
           product_ids: string[]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string
@@ -570,6 +583,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -596,6 +610,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           conta: string
           created_at?: string
