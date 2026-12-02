@@ -7,10 +7,9 @@ import TrustSection from "@/components/landing/TrustSection";
 import FAQSection from "@/components/landing/FAQSection";
 import CTASection from "@/components/landing/CTASection";
 import FooterSection from "@/components/landing/FooterSection";
-import "@/assets/landing-fonts.css";
 
 const Index = () => (
-  <div className="kashpay-home min-h-screen bg-background text-foreground antialiased">
+  <div className="min-h-screen bg-background text-foreground font-body antialiased">
     <Navbar />
     <main>
       <HeroSection />

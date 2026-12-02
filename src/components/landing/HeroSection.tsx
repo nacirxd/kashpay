@@ -4,10 +4,10 @@ import { ArrowRight, Check, Lock, Smartphone } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import mpesaLogo from "@/assets/mpesa.svg";
 import emolaLogo from "@/assets/emola.svg";
-import kashpayLogo from "@/assets/kashpay-logo.png";
 
 const PaymentMock = () => (
   <div className="relative mx-auto w-full max-w-[380px]">
+    <div className="absolute -inset-6 rounded-[2.5rem] bg-primary/15 blur-3xl" aria-hidden />
     <div className="relative rounded-[2rem] border border-border/70 bg-card p-5 shadow-elevated">
       <div className="flex items-center justify-between pb-4 border-b border-border/60">
         <div>
@@ -79,25 +79,20 @@ const HeroSection = () => {
 
   return (
     <section id="inicio" className="relative overflow-hidden scroll-mt-20">
-      <div className="container px-5 md:px-8 pt-10 pb-14 md:pt-12 md:pb-16">
-        <div className="home-payment-stage" aria-label="Pagamentos KashPay com M-Pesa e e-Mola">
-          <div className="home-wallet home-wallet-light">
-            <img src={mpesaLogo} alt="M-Pesa" />
-            <span>Pagamento digital</span>
-            <span className="home-wallet-digits">•••• •••• 0021</span>
-          </div>
-          <div className="home-wallet home-wallet-green">
-            <img src={emolaLogo} alt="e-Mola" />
-            <span>Pagamento digital</span>
-            <span className="home-wallet-digits">•••• •••• 0084</span>
-          </div>
-          <div className="home-wallet home-wallet-dark">
-            <div className="flex items-center gap-2"><img src={kashpayLogo} alt="" /><strong>KashPay</strong></div>
-            <span>Pagamento confirmado</span>
-            <span className="home-wallet-digits">1 500 MT <Check className="h-4 w-4" /></span>
-          </div>
-        </div>
-        <div className="home-hero-copy">
+      <div
+        className="absolute inset-0 -z-10 opacity-[0.35]"
+        aria-hidden
+        style={{
+          backgroundImage:
+            "linear-gradient(hsl(var(--border)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--border)) 1px, transparent 1px)",
+          backgroundSize: "56px 56px",
+          maskImage: "radial-gradient(ellipse 70% 60% at 50% 0%, black, transparent)",
+          WebkitMaskImage: "radial-gradient(ellipse 70% 60% at 50% 0%, black, transparent)",
+        }}
+      />
+      <div className="absolute -top-40 right-[-10%] -z-10 h-[520px] w-[520px] rounded-full bg-primary/10 blur-[120px]" aria-hidden />
+
+      <div className="container px-5 md:px-8 pt-12 pb-20 md:pt-20 md:pb-28 grid lg:grid-cols-[1.1fr_1fr] gap-14 lg:gap-10 items-center">
         <div>
           <motion.p
             className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3.5 py-1.5 text-xs font-semibold text-muted-foreground"
@@ -113,19 +108,18 @@ const HeroSection = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.08, duration: 0.6 }}
           >
-            KashPay.
+            Receba pagamentos.
             <br />
-            <span className="text-primary">Receba pagamentos.</span>
+            <span className="text-primary">Simples, rápido</span> e seguro.
           </motion.h1>
-        </div>
-        <div>
+
           <motion.p
             className="mt-6 max-w-xl text-lg text-muted-foreground leading-relaxed"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.16, duration: 0.6 }}
           >
-            Simples, rápido e seguro. Venda os seus produtos digitais com um checkout feito para o telemóvel. O cliente paga com M-Pesa ou e-Mola
+            Venda os seus produtos digitais com um checkout feito para o telemóvel. O cliente paga com M-Pesa ou e-Mola
             e recebe o acesso assim que o pagamento é confirmado.
           </motion.p>
 
@@ -153,7 +147,9 @@ const HeroSection = () => {
           </ul>
         </div>
 
-        </div>
+        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.7 }}>
+          <PaymentMock />
+        </motion.div>
       </div>
     </section>
   );
