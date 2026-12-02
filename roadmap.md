@@ -1,5 +1,12 @@
 # Selected security fixes
 
+## Premium Relatórios redesign
+- [x] Build real-data reporting metrics, prior-period comparisons and Maputo-timezone period/custom filters.
+- [x] Refresh revenue/payment charts, methods, states, products, traffic sources and filtered transaction history.
+- [x] Deliver branded CSV and downloadable PDF exports matching the selected period and currency; actual downloads confirmed, PDF pages visually checked and CSV revenue matches 150.00 MT in the tested account.
+- [x] Verify signed-in reports at 1950, 1280, 768, 393 and 320 px, dark mode, custom dates and invalid dates; 32 tests passed, no download errors or payment/checkout/backend changes.
+- [ ] Define net revenue deductions — awaiting user's costs/tax choice; show no value rather than inventing a calculation.
+
 ## Premium Finanças redesign
 - [x] Add real-revenue Emerald, Platinum and Midnight progression with seven threshold/progress tests.
 - [x] Refresh Finanças metrics, period filtering, charts, movements and goals; preserve all withdrawal forms and calculations.

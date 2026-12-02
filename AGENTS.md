@@ -9,3 +9,5 @@
 - Dashboard balance is a read-only projection of the existing Finances release and withdrawal rules; why: the overview must not introduce a different withdrawable balance.
 - Keep Finanças card progression and filtered chart metrics as client-side projections of approved sales, separate from withdrawal balances; why: visual levels and period filters must never change payout eligibility or the other dashboard tiers.
 - Reuse the existing independent bank-card variants in Finanças with optional holder names and styles scoped to the homepage or Finanças root; why: maintain one card identity without leaking finance styling to other application screens.
+- Keep report date windows and aggregations in a tested client-side projection using Maputo calendar boundaries and separate currencies; why: trends must respect payment states without altering financial transactions or mixing monetary units.
+- Prepare report PDFs asynchronously before enabling a synchronous download/share action, using an isolated report exporter; why: reliable mobile downloads must retain user activation and must not change the Sales tab's existing exports.

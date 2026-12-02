@@ -2,430 +2,140 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
-import { formatMZN } from "@/lib/currency";
-import { exportCSV, exportPDF } from "@/lib/exportReports";
-import { motion } from "framer-motion";
-import {
-  FileText, Download, BarChart3, Calendar, TrendingUp, Link2, Users,
-  CreditCard, Globe, Package, Wallet, Receipt
-} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-} from "recharts";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { motion, MotionConfig } from "framer-motion";
+import { BarChart3, ArrowUpRight, ArrowDownRight, Download, FileText, CalendarDays, CheckCircle2, Clock, XCircle, Receipt, TrendingUp, Percent, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
+import { ReportCharts } from "@/components/reports/ReportCharts";
+import { REPORT_RANGES, STATUS_NAMES, reportWindow, reportStats, filterReportSales, reportComparison, reportSeries, reportMoney, saleCurrency, paymentName, isFailed, type ReportRange, type ReportInterval, type ReportSale } from "@/lib/reportAnalytics";
+import { buildReportCSV, buildReportPDF, deliverReport } from "@/lib/reportDownloads";
+import { formatDateTimeMZ } from "@/lib/timezone";
+import "@/components/reports/reports.css";
 
-type RangeKey = "7d" | "14d" | "30d" | "90d";
-
-const PAYMENT_COLORS: Record<string, string> = {
-  mpesa: "#ef4444",
-  emola: "#f59e0b",
-  mcx_express: "#f97316",
-  multicaixa_express: "#f97316",
-  referencia: "#3b82f6",
-  paypay: "#10b981",
-  default: "#6366f1",
-};
-
-const PAYMENT_LABELS: Record<string, string> = {
-  mpesa: "M-Pesa",
-  emola: "e-Mola",
-  mcx_express: "Express",
-  multicaixa_express: "Express",
-  referencia: "Referência Bancária",
-  paypay: "PayPay",
-};
+function Comparison({ value }: { value: number | null }) {
+  if (value === null) return <p className="kr-comparison text-muted-foreground">Sem base de comparação</p>;
+  const Icon = value >= 0 ? ArrowUpRight : ArrowDownRight;
+  return <p className={`kr-comparison ${value >= 0 ? "text-primary" : "text-destructive"}`}><Icon size={12} />{Math.abs(value).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% <span className="text-muted-foreground">vs. período anterior</span></p>;
+}
+const chartColors = ["bg-primary", "bg-chart-2", "bg-warning", "bg-chart-4", "bg-destructive"];
+const statusColor = (status: string) => status === "approved" ? "text-primary" : status === "pending" ? "text-warning" : isFailed(status) || ["refunded", "chargeback"].includes(status) ? "text-destructive" : "text-muted-foreground";
 
 const Reports = () => {
   const { user } = useAuth();
-  const [sales, setSales] = useState<any[]>([]);
-  const [withdrawals, setWithdrawals] = useState<any[]>([]);
+  const [sales, setSales] = useState<ReportSale[]>([]);
   const [loading, setLoading] = useState(true);
-  const [range, setRange] = useState<RangeKey>("7d");
+  const [error, setError] = useState(false);
+  const [range, setRange] = useState<ReportRange>("30d");
+  const [currency, setCurrency] = useState("MZN");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [updated, setUpdated] = useState<number>(Date.now());
+  const [interval, setInterval] = useState<ReportInterval>("day");
+  const [metric, setMetric] = useState<"revenue" | "volume" | "transactions">("revenue");
+  const [page, setPage] = useState(0);
+  const [pdf, setPdf] = useState<Blob | null>(null);
+  const [pdfError, setPdfError] = useState(false);
 
-  useEffect(() => {
+  const load = async () => {
     if (!user) return;
-    Promise.all([
-      supabase.from("sales").select("*, products!sales_product_id_fkey(nome)").eq("user_id", user.id).order("created_at", { ascending: false }),
-      supabase.from("withdrawals").select("*").eq("user_id", user.id),
-    ]).then(([s, w]) => {
-      setSales(s.data || []);
-      setWithdrawals(w.data || []);
-      setLoading(false);
-    });
-  }, [user]);
-
-  const { filtered, dateLabel, days } = useMemo(() => {
-    const now = new Date();
-    const map: Record<RangeKey, number> = { "7d": 7, "14d": 14, "30d": 30, "90d": 90 };
-    const d = map[range];
-    const from = new Date(now.getTime() - d * 86400000);
-    const f = sales.filter((s) => new Date(s.created_at) >= from);
-    return { filtered: f, dateLabel: `Últimos ${d} dias`, days: d };
-  }, [sales, range]);
-
-  const stats = useMemo(() => {
-    const approved = filtered.filter((s) => s.status === "approved");
-    const receita = approved.reduce((a, s) => a + Number(s.valor), 0);
-    const vendas = approved.length;
-    const ticket = vendas > 0 ? receita / vendas : 0;
-    const conversao = filtered.length > 0 ? (vendas / filtered.length) * 100 : 0;
-    const abandono = filtered.length > 0 ? ((filtered.length - vendas) / filtered.length) * 100 : 0;
-    return { receita, vendas, ticket, conversao, abandono };
-  }, [filtered]);
-
-  const ranges: { key: RangeKey; label: string }[] = [
-    { key: "7d", label: "7 dias" },
-    { key: "14d", label: "14 dias" },
-    { key: "30d", label: "30 dias" },
-    { key: "90d", label: "90 dias" },
-  ];
-
-  // Daily performance chart
-  const chartData = useMemo(() => {
-    const buckets: Record<string, number> = {};
-    const now = new Date();
-    for (let i = days - 1; i >= 0; i--) {
-      const d = new Date(now.getTime() - i * 86400000);
-      const key = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
-      buckets[key] = 0;
+    setLoading(true); setError(false);
+    // Fetch every seller row; don't silently truncate reports at the API's row limit.
+    const rows: ReportSale[] = [];
+    for (let offset = 0; ; offset += 1000) {
+      const result = await supabase.from("sales").select("id, valor, status, created_at, product_id, buyer_name, buyer_email, payment_method, gateway, utm_source, utm_campaign, products!sales_product_id_fkey(nome, currency)").eq("user_id", user.id).order("created_at", { ascending: false }).order("id", { ascending: false }).range(offset, offset + 999);
+      if (result.error) { setError(true); setLoading(false); return; }
+      rows.push(...(result.data || []));
+      if ((result.data || []).length < 1000) break;
     }
-    filtered
-      .filter((s) => s.status === "approved")
-      .forEach((s) => {
-        const d = new Date(s.created_at);
-        const key = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
-        if (buckets[key] !== undefined) buckets[key]++;
-      });
-    return Object.entries(buckets).map(([date, vendas]) => ({ date, vendas }));
-  }, [filtered, days]);
-
-  // Financial summary
-  const financial = useMemo(() => {
-    const totalSaques = withdrawals
-      .filter((w) => w.status === "approved" || w.status === "completed" || w.status === "paid")
-      .reduce((a, w) => a + Number(w.valor || 0), 0);
-    const saldoDisponivel = stats.receita - totalSaques;
-    return { totalSaques, saldoDisponivel };
-  }, [withdrawals, stats.receita]);
-
-  // Top products
-  const topProducts = useMemo(() => {
-    const map = new Map<string, { nome: string; vendas: number; receita: number }>();
-    filtered
-      .filter((s) => s.status === "approved")
-      .forEach((s) => {
-        const nome = (s.products as any)?.nome || "Produto";
-        const cur = map.get(nome) || { nome, vendas: 0, receita: 0 };
-        cur.vendas++;
-        cur.receita += Number(s.valor);
-        map.set(nome, cur);
-      });
-    return Array.from(map.values()).sort((a, b) => b.receita - a.receita).slice(0, 5);
-  }, [filtered]);
-
-  // Payment channels
+    setSales(rows); setUpdated(Date.now()); setLoading(false);
+  };
+  useEffect(() => { void load(); }, [user]);
+  const currencies = useMemo(() => [...new Set(sales.map(saleCurrency))].sort(), [sales]);
+  const availableCurrencies = currencies.length ? currencies : ["MZN"];
+  const selectedCurrency = availableCurrencies.includes(currency) ? currency : availableCurrencies[0] || "MZN";
+  const window = useMemo(() => reportWindow(range, updated, from, to), [range, updated, from, to]);
+  const filtered = useMemo(() => filterReportSales(sales, window, selectedCurrency), [sales, window, selectedCurrency]);
+  const previous = useMemo(() => range === "all" ? [] : filterReportSales(sales, window, selectedCurrency, true), [sales, window, selectedCurrency, range]);
+  const stats = useMemo(() => reportStats(filtered), [filtered]);
+  const prior = useMemo(() => reportStats(previous), [previous]);
+  const series = useMemo(() => reportSeries(filtered, window, interval), [filtered, window, interval]);
+  const money = (value: number) => reportMoney(value, selectedCurrency);
+  useEffect(() => { setPage(0); }, [range, from, to, selectedCurrency]);
+  useEffect(() => {
+    let cancelled = false;
+    setPdf(null); setPdfError(false);
+    if (loading || error || !filtered.length || !window.valid) return;
+    buildReportPDF(filtered, window.label, selectedCurrency).then(blob => { if (!cancelled) setPdf(blob); }).catch(() => { if (!cancelled) setPdfError(true); });
+    return () => { cancelled = true; };
+  }, [filtered, window, selectedCurrency, loading, error]);
+  const comparison = (current: number, previousValue: number) => reportComparison(current, previousValue, stats.transactions, prior.transactions);
+  const metrics = [
+    { label: "Transações", value: stats.transactions.toLocaleString("pt-BR"), icon: Receipt, comparison: comparison(stats.transactions, prior.transactions), color: "text-chart-2" },
+    { label: "Aprovados", value: stats.approved.toLocaleString("pt-BR"), icon: CheckCircle2, comparison: comparison(stats.approved, prior.approved), color: "text-primary" },
+    { label: "Pendentes", value: stats.pending.toLocaleString("pt-BR"), icon: Clock, comparison: comparison(stats.pending, prior.pending), color: "text-warning" },
+    { label: "Falhados", value: stats.failed.toLocaleString("pt-BR"), icon: XCircle, comparison: comparison(stats.failed, prior.failed), color: "text-destructive" },
+    { label: "Ticket médio", value: money(stats.ticket), icon: TrendingUp, comparison: comparison(stats.ticket, prior.ticket), color: "text-chart-2" },
+    { label: "Taxa de aprovação", value: `${stats.approvalRate.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`, icon: Percent, comparison: comparison(stats.approvalRate, prior.approvalRate), color: "text-primary" },
+  ];
   const channels = useMemo(() => {
-    const map = new Map<string, { method: string; count: number; total: number }>();
-    filtered
-      .filter((s) => s.status === "approved")
-      .forEach((s) => {
-        const m = (s.payment_method || s.gateway || "default").toLowerCase();
-        const cur = map.get(m) || { method: m, count: 0, total: 0 };
-        cur.count++;
-        cur.total += Number(s.valor);
-        map.set(m, cur);
-      });
-    const arr = Array.from(map.values());
-    const sum = arr.reduce((a, c) => a + c.total, 0) || 1;
-    return arr
-      .map((c) => ({ ...c, pct: (c.total / sum) * 100 }))
-      .sort((a, b) => b.total - a.total);
+    const map = new Map<string, { name: string; count: number; amount: number; approved: number }>();
+    filtered.forEach(s => {
+      const name = paymentName(s), row = map.get(name) || { name, count: 0, amount: 0, approved: 0 };
+      row.count++; if (s.status === "approved") { row.amount += Number(s.valor); row.approved++; }
+      map.set(name, row);
+    });
+    return [...map.values()].sort((a, b) => b.count - a.count);
   }, [filtered]);
-
-  // Traffic sources
+  const states = useMemo(() => {
+    const map = new Map<string, number>(); filtered.forEach(s => map.set(s.status, (map.get(s.status) || 0) + 1));
+    return [...map.entries()].sort((a, b) => b[1] - a[1]);
+  }, [filtered]);
+  const topProducts = useMemo(() => {
+    const map = new Map<string, { name: string; count: number; amount: number }>();
+    filtered.filter(s => s.status === "approved").forEach(s => {
+      const key = s.product_id || s.products?.nome || "Produto";
+      const row = map.get(key) || { name: s.products?.nome || "Produto", count: 0, amount: 0 };
+      row.count++; row.amount += Number(s.valor); map.set(key, row);
+    });
+    return [...map.values()].sort((a, b) => b.amount - a.amount).slice(0, 5);
+  }, [filtered]);
   const sources = useMemo(() => {
-    const map = new Map<string, number>();
-    filtered
-      .filter((s) => s.status === "approved")
-      .forEach((s) => {
-        const src = s.utm_source || "Direto";
-        map.set(src, (map.get(src) || 0) + 1);
-      });
-    return Array.from(map.entries())
-      .map(([source, count]) => ({ source, count }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 5);
+    const map = new Map<string, number>(); filtered.filter(s => s.status === "approved").forEach(s => { const source = s.utm_source || "Direto"; map.set(source, (map.get(source) || 0) + 1); });
+    return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
   }, [filtered]);
-
-  return (
-    <DashboardLayout>
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-        {/* Header */}
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <BarChart3 className="h-6 w-6 text-primary" />
-            Relatórios
-          </h1>
-          <p className="text-sm text-muted-foreground">Acompanhe o desempenho da sua loja</p>
-        </div>
-
-        {/* Top row: 2 highlighted cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/10 to-transparent p-5 flex items-center justify-between">
-            <div>
-              <div className="text-sm text-muted-foreground">Minhas Vendas Indiretas</div>
-              <div className="text-2xl font-bold mt-1">{formatMZN(0)}</div>
-            </div>
-            <div className="h-12 w-12 rounded-xl bg-primary/15 flex items-center justify-center">
-              <Link2 className="h-5 w-5 text-primary" />
-            </div>
-          </div>
-          <div className="rounded-2xl border border-primary/30 bg-gradient-to-br from-primary/10 to-transparent p-5 flex items-center justify-between">
-            <div>
-              <div className="text-sm text-muted-foreground">Vendas por Afiliados (Meu Produto)</div>
-              <div className="text-2xl font-bold mt-1">{formatMZN(0)}</div>
-            </div>
-            <div className="h-12 w-12 rounded-xl bg-primary/15 flex items-center justify-center">
-              <Users className="h-5 w-5 text-primary" />
-            </div>
-          </div>
-        </div>
-
-        {/* Stats row: 3 cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <div className="flex items-start justify-between">
-              <div>
-                <div className="text-sm text-muted-foreground">Receita Total</div>
-                <div className="text-2xl font-bold mt-1">{formatMZN(stats.receita)}</div>
-                <div className="mt-2 inline-block text-[11px] px-2 py-0.5 rounded-md bg-muted text-muted-foreground">
-                  {stats.vendas} vendas no período
-                </div>
-              </div>
-              <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center">
-                <Calendar className="h-5 w-5 text-primary" />
-              </div>
-            </div>
-          </div>
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <div className="flex items-start justify-between">
-              <div>
-                <div className="text-sm text-muted-foreground">Vendas do Período</div>
-                <div className="text-2xl font-bold mt-1">{stats.vendas}</div>
-                <div className="mt-2 inline-block text-[11px] px-2 py-0.5 rounded-md bg-muted text-muted-foreground">
-                  {dateLabel}
-                </div>
-              </div>
-              <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center">
-                <TrendingUp className="h-5 w-5 text-primary" />
-              </div>
-            </div>
-          </div>
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <div className="flex items-start justify-between">
-              <div>
-                <div className="text-sm text-muted-foreground">Comissões Pagas</div>
-                <div className="text-2xl font-bold mt-1">{formatMZN(0)}</div>
-                <div className="mt-2 inline-block text-[11px] px-2 py-0.5 rounded-md bg-muted text-muted-foreground">
-                  Em breve
-                </div>
-              </div>
-              <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center">
-                <TrendingUp className="h-5 w-5 text-primary" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Range selector */}
-        <div className="flex flex-wrap gap-2">
-          {ranges.map((r) => (
-            <button
-              key={r.key}
-              onClick={() => setRange(r.key)}
-              className={`px-4 py-2 text-sm font-medium rounded-lg border transition-colors ${
-                range === r.key
-                  ? "bg-primary/15 text-primary border-primary/40"
-                  : "border-border text-muted-foreground hover:bg-accent"
-              }`}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Performance chart */}
-        <div className="rounded-2xl border border-border bg-card p-5">
-          <h2 className="text-base font-semibold flex items-center gap-2 mb-4">
-            <TrendingUp className="h-4 w-4 text-primary" />
-            Performance de Vendas ({dateLabel})
-          </h2>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-                <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={11} />
-                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} allowDecimals={false} />
-                <Tooltip
-                  contentStyle={{
-                    background: "hsl(var(--card))",
-                    border: "1px solid hsl(var(--border))",
-                    borderRadius: 8,
-                    fontSize: 12,
-                  }}
-                />
-                <Bar dataKey="vendas" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Financial + Top products */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <h2 className="text-base font-semibold flex items-center gap-2 mb-4">
-              <Receipt className="h-4 w-4 text-primary" />
-              Relatório Financeiro
-            </h2>
-            <div className="space-y-3 text-sm">
-              <div className="flex justify-between items-center pb-3 border-b border-border">
-                <span className="text-muted-foreground">Receita Total</span>
-                <span className="font-semibold">{formatMZN(stats.receita)}</span>
-              </div>
-              <div className="flex justify-between items-center pb-3 border-b border-border">
-                <span className="text-muted-foreground">Saques Realizados</span>
-                <span className="font-semibold">{formatMZN(financial.totalSaques)}</span>
-              </div>
-              <div className="flex justify-between items-center pt-1">
-                <span className="text-muted-foreground">Saldo Disponível</span>
-                <span className="font-bold text-primary">{formatMZN(financial.saldoDisponivel)}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <h2 className="text-base font-semibold flex items-center gap-2 mb-4">
-              <Package className="h-4 w-4 text-primary" />
-              Produtos Mais Vendidos
-            </h2>
-            {topProducts.length === 0 ? (
-              <div className="text-sm text-muted-foreground py-6 text-center">Sem vendas no período</div>
-            ) : (
-              <div className="space-y-3">
-                {topProducts.map((p, idx) => (
-                  <div key={p.nome} className="flex items-center gap-3 pb-3 border-b border-border last:border-0 last:pb-0">
-                    <div className="h-7 w-7 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-muted-foreground">
-                      {idx + 1}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-medium truncate text-sm">{p.nome}</div>
-                      <div className="text-xs text-muted-foreground">{p.vendas} vendas</div>
-                    </div>
-                    <div className="font-semibold text-sm">{formatMZN(p.receita)}</div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Payment channels + Traffic sources */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <h2 className="text-base font-semibold flex items-center gap-2 mb-1">
-              <CreditCard className="h-4 w-4 text-primary" />
-              Canais de Pagamento
-            </h2>
-            <p className="text-xs text-muted-foreground mb-4">Distribuição do volume transacionado por método.</p>
-            {channels.length === 0 ? (
-              <div className="text-sm text-muted-foreground py-6 text-center">Sem dados no período</div>
-            ) : (
-              <div className="space-y-4">
-                {channels.map((c) => {
-                  const color = PAYMENT_COLORS[c.method] || PAYMENT_COLORS.default;
-                  const label = PAYMENT_LABELS[c.method] || c.method;
-                  return (
-                    <div key={c.method}>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <div className="flex items-center gap-2">
-                          <div className="w-1 h-8 rounded-full" style={{ background: color }} />
-                          <div>
-                            <div className="text-sm font-medium">{label}</div>
-                            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                              {c.count} transacções
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold">{formatMZN(c.total)}</span>
-                          <span className="text-xs px-2 py-0.5 rounded-md bg-primary/15 text-primary font-semibold">
-                            {c.pct.toFixed(0)}%
-                          </span>
-                        </div>
-                      </div>
-                      <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                        <div
-                          className="h-full rounded-full transition-all"
-                          style={{ width: `${c.pct}%`, background: color }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <h2 className="text-base font-semibold flex items-center gap-2 mb-4">
-              <Globe className="h-4 w-4 text-primary" />
-              Fontes de Tráfego
-            </h2>
-            {sources.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-10 text-muted-foreground">
-                <Globe className="h-10 w-10 mb-2 opacity-40" />
-                <div className="text-sm">Em breve</div>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {sources.map((s) => (
-                  <div key={s.source} className="flex items-center justify-between pb-3 border-b border-border last:border-0 last:pb-0">
-                    <span className="text-sm capitalize">{s.source}</span>
-                    <span className="text-sm font-semibold">{s.count} vendas</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Export */}
-        <div className="rounded-2xl border border-border bg-card p-5">
-          <h2 className="text-base font-semibold mb-1">Exportar relatório</h2>
-          <p className="text-xs text-muted-foreground mb-4">
-            {dateLabel} · {filtered.length} registos
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Button
-              onClick={() => exportCSV(filtered, dateLabel)}
-              disabled={loading || filtered.length === 0}
-              variant="outline"
-              className="gap-2"
-            >
-              <Download className="h-4 w-4" /> Exportar CSV
-            </Button>
-            <Button
-              onClick={() => exportPDF(filtered, stats, dateLabel)}
-              disabled={loading || filtered.length === 0}
-              className="gap-2"
-            >
-              <FileText className="h-4 w-4" /> Exportar PDF
-            </Button>
-          </div>
-        </div>
-      </motion.div>
-    </DashboardLayout>
-  );
+  const fileName = `kashpay-relatorio-${selectedCurrency.toLowerCase()}-${range}`;
+  const exportFile = (type: "pdf" | "csv") => {
+    const blob = type === "pdf" ? pdf : new Blob([buildReportCSV(filtered, window.label, selectedCurrency)], { type: "text/csv;charset=utf-8" });
+    if (!blob) return;
+    void deliverReport(blob, `${fileName}.${type}`).catch(() => toast.error("Não foi possível baixar o relatório."));
+  };
+  const empty = <div className="kr-empty"><Receipt size={24} /><p>Sem dados neste período.</p></div>;
+  return <DashboardLayout><MotionConfig reducedMotion="user"><div className="kp-reports">
+    <header className="kr-header"><div><p className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase text-primary"><BarChart3 size={13} />Análise do negócio</p><h1>Relatórios</h1><p className="mt-2 text-sm text-muted-foreground">Uma visão precisa de cada pagamento.</p></div><div className="flex flex-wrap gap-2">
+      <Button variant="outline" size="sm" disabled={loading || error || !filtered.length} onClick={() => exportFile("csv")}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button>
+      <Button size="sm" disabled={!pdf || loading || error} onClick={() => exportFile("pdf")}><FileText className="mr-2 h-4 w-4" />{!pdf && filtered.length && !pdfError && !loading ? "Preparando PDF" : "Exportar PDF"}</Button>
+    </div></header>
+    <div className="kr-filters"><div className="flex flex-wrap gap-3 items-center">
+      <Select value={range} onValueChange={value => setRange(value as ReportRange)}><SelectTrigger className="w-52" aria-label="Período do relatório"><CalendarDays className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" /><SelectValue /></SelectTrigger><SelectContent>{REPORT_RANGES.map(r => <SelectItem key={r.key} value={r.key}>{r.label}</SelectItem>)}</SelectContent></Select>
+      <Select value={selectedCurrency} onValueChange={setCurrency}><SelectTrigger className="w-24" aria-label="Moeda do relatório"><SelectValue /></SelectTrigger><SelectContent>{availableCurrencies.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
+      {range === "custom" && <div className="flex flex-wrap items-end gap-2"><div><Label className="text-[10px] text-muted-foreground" htmlFor="report-from">De</Label><Input className="w-40" id="report-from" type="date" value={from} onChange={e => setFrom(e.target.value)} /></div><div><Label className="text-[10px] text-muted-foreground" htmlFor="report-to">Até</Label><Input className="w-40" id="report-to" type="date" value={to} onChange={e => setTo(e.target.value)} /></div></div>}
+    </div><div className="flex items-center gap-2"><span className="kr-updated" role="status">{loading ? "Atualizando" : error ? "Atualização indisponível" : `Atualizado às ${new Date(updated).toLocaleTimeString("pt-BR", { timeZone: "Africa/Maputo", hour: "2-digit", minute: "2-digit" })}`}</span><Button variant="ghost" size="icon" title="Atualizar relatórios" aria-label="Atualizar relatórios" disabled={loading} onClick={() => void load()}><RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} /></Button></div></div>
+    {!window.valid && <p className="mt-4 text-sm text-destructive" role="alert">Selecione as datas; a data final deve ser igual ou posterior à inicial.</p>}
+    {pdfError && <p className="mt-4 text-sm text-destructive" role="alert">O PDF não pôde ser preparado. Atualize os relatórios para tentar novamente.</p>}
+    {error ? <div className="kr-empty"><p>Não foi possível carregar seus relatórios.</p><Button variant="outline" onClick={() => void load()}>Tentar novamente</Button></div> : loading ? <div className="flex justify-center py-24"><RefreshCw className="h-6 w-6 animate-spin text-primary" aria-label="Carregando relatórios" /></div> : <>
+      <section className="kr-revenue" aria-label="Resumo da receita"><div><p className="text-xs text-muted-foreground">Receita total · aprovada</p><p className="kr-revenue-value mt-2" data-testid="report-revenue">{money(stats.revenue)}</p><Comparison value={comparison(stats.revenue, prior.revenue)} /><p className="kr-caption">{window.label} · horário de Moçambique</p></div><div><p className="text-xs text-muted-foreground">Volume de pagamentos · todos os estados</p><p className="mt-2 text-xl font-semibold" data-testid="report-volume">{money(stats.volume)}</p><p className="kr-caption">Reembolsos / chargebacks: {money(stats.refundedAmount)}</p></div><div className="kr-net"><p className="text-xs text-muted-foreground">Receita líquida</p><p className="mt-2 text-2xl font-semibold">—</p><p className="kr-caption">Taxas e custos ainda não definidos.</p></div></section>
+      <div className="kr-metrics">{metrics.map((m, i) => <motion.div key={m.label} className="kr-metric" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .03 }}><div className="flex items-center justify-between gap-2"><span className="text-xs text-muted-foreground">{m.label}</span><m.icon className={`h-4 w-4 shrink-0 ${m.color}`} /></div><p className="kr-metric-value">{m.value}</p><Comparison value={m.comparison} /></motion.div>)}</div>
+      <div className="kr-analysis-bar"><div className="kr-segment" role="group" aria-label="Indicador do gráfico">{([["revenue", "Receita"], ["volume", "Volume"], ["transactions", "Transações"]] as const).map(([key, label]) => <Button variant="ghost" key={key} aria-pressed={metric === key} className={metric === key ? "bg-background shadow-sm" : "text-muted-foreground"} onClick={() => setMetric(key)}>{label}</Button>)}</div><div className="kr-segment" role="group" aria-label="Agrupamento do gráfico">{([["day", "Diário"], ["week", "Semanal"], ["month", "Mensal"]] as const).map(([key, label]) => <Button variant="ghost" key={key} aria-pressed={interval === key} className={interval === key ? "bg-background shadow-sm" : "text-muted-foreground"} onClick={() => setInterval(key)}>{label}</Button>)}</div></div>
+      <ReportCharts data={series} currency={selectedCurrency} metric={metric} hasData={filtered.length > 0} />
+      <div className="kr-distributions"><section><h2>Métodos de pagamento</h2><p className="kr-caption">Distribuição por número de transações · receita aprovada por método</p>{channels.length ? channels.map((c, i) => <div className="kr-breakdown-row" key={c.name}><div className="flex flex-wrap justify-between items-center gap-2"><div><p className="text-sm font-medium">{c.name}</p><p className="kr-caption">{c.count} transações · {c.approved} aprovadas</p></div><div className="text-right"><p className="text-sm font-semibold">{money(c.amount)}</p><p className="kr-caption">{(c.count / stats.transactions * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</p></div></div><div className="kr-track"><span className={chartColors[i % chartColors.length]} style={{ width: `${c.count / stats.transactions * 100}%` }} /></div></div>) : empty}</section>
+        <section><h2>Estados dos pagamentos</h2><p className="kr-caption">Distribuição de todas as transações no período</p>{states.length ? states.map(([status, count]) => <div className="kr-breakdown-row" key={status}><div className="flex justify-between gap-2 text-xs"><span className={statusColor(status)}>{STATUS_NAMES[status] || status}</span><span className="font-medium">{count} · {(count / stats.transactions * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</span></div><div className="kr-track"><span className={status === "approved" ? "bg-primary" : status === "pending" ? "bg-warning" : "bg-destructive"} style={{ width: `${count / stats.transactions * 100}%` }} /></div></div>) : empty}</section>
+      </div>
+      <div className="kr-distributions"><section><h2>Produtos com melhor desempenho</h2><p className="kr-caption">Receita de vendas aprovadas</p>{topProducts.length ? topProducts.map((p, i) => <div className="flex items-center gap-3 py-4 border-b border-border last:border-0" key={`${p.name}-${i}`}><span className="kr-rank">{i + 1}</span><div className="min-w-0 flex-1"><p className="text-xs font-medium truncate">{p.name}</p><p className="kr-caption">{p.count} vendas aprovadas</p></div><strong className="text-xs whitespace-nowrap">{money(p.amount)}</strong></div>) : empty}</section><section><h2>Fontes de tráfego</h2><p className="kr-caption">Origem das vendas aprovadas</p>{sources.length ? sources.map(([source, count]) => <div className="flex justify-between gap-3 py-4 border-b border-border last:border-0" key={source}><p className="text-xs font-medium break-all">{source}</p><span className="text-xs whitespace-nowrap text-muted-foreground">{count} vendas</span></div>) : empty}</section></div>
+      <section className="kr-table-section"><div className="mb-4 flex flex-wrap justify-between items-center gap-3"><div><h2>Histórico de transações</h2><p className="kr-caption">{filtered.length} registros · {window.label} · {selectedCurrency}</p></div><Button variant="ghost" size="sm" disabled={!filtered.length} onClick={() => exportFile("csv")}><Download className="mr-2 h-4 w-4" />Exportar histórico</Button></div><div className="overflow-x-auto"><table className="kr-table"><thead><tr><th>Produto / comprador</th><th>Valor</th><th>Estado</th><th>Método</th><th>Origem</th><th>Data</th></tr></thead><tbody>{filtered.length ? filtered.slice(page * 25, (page + 1) * 25).map(s => <tr key={s.id}><td><p className="text-xs font-medium min-w-32">{s.products?.nome || "Produto"}</p><p className="kr-caption">{s.buyer_name || "—"}</p></td><td className="font-semibold whitespace-nowrap">{money(Number(s.valor))}</td><td><span className={`kr-status ${statusColor(s.status)}`}>{STATUS_NAMES[s.status] || s.status}</span></td><td className="whitespace-nowrap text-muted-foreground">{paymentName(s)}</td><td className="text-muted-foreground">{s.utm_source || "Direto"}</td><td className="whitespace-nowrap text-muted-foreground">{formatDateTimeMZ(s.created_at)}</td></tr>) : <tr><td colSpan={6}>{empty}</td></tr>}</tbody></table></div>{filtered.length > 25 && <div className="mt-4 flex justify-end items-center gap-3 text-xs text-muted-foreground"><span>{page + 1} / {Math.ceil(filtered.length / 25)}</span><Button variant="outline" size="icon" aria-label="Página anterior" disabled={page === 0} onClick={() => setPage(p => p - 1)}><ChevronLeft size={16} /></Button><Button variant="outline" size="icon" aria-label="Próxima página" disabled={(page + 1) * 25 >= filtered.length} onClick={() => setPage(p => p + 1)}><ChevronRight size={16} /></Button></div>}</section>
+    </>}
+  </div></MotionConfig></DashboardLayout>;
 };
-
 export default Reports;
