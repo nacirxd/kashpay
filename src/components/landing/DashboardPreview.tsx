@@ -53,7 +53,7 @@ const DashboardPreview = () => {
       <div className="container px-5 md:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12"><div className="max-w-2xl"><p className="kp-eyebrow">01 / A SUA CENTRAL DE NEGÓCIOS</p><h2 className="mt-4 font-semibold">Uma visão clara.<br />Um mundo de possibilidades.</h2></div><p className="max-w-xs text-muted-foreground text-sm leading-relaxed">Produtos, vendas e finanças. O que importa para o seu negócio, conectado num único lugar.</p></div>
         <div className="kp-dashboard" aria-label="Demonstração ilustrativa da plataforma">
-          <div className="flex items-center justify-between border-b border-border px-4 sm:px-6 py-3 text-[11px] text-muted-foreground"><span className="flex gap-1.5" aria-hidden="true">{[1,2,3].map(n => <span key={n} className="h-2 w-2 rounded-full bg-border" />)}</span><span>kashpay.shop</span><span>Demonstração</span></div>
+          <div className="flex items-center justify-between border-b border-border px-4 sm:px-6 py-3 text-[11px] text-muted-foreground"><span className="flex gap-1.5" aria-hidden="true">{[1,2,3].map(n => <span key={n} className="h-2 w-2 rounded-full bg-border" />)}</span><span>kashpay.shop</span><span>{"\n"}</span></div>
 
           <header className="kp-demo-header">
             <span className="kp-demo-menu flex" aria-hidden="true"><Menu className="h-4 w-4" /></span>
