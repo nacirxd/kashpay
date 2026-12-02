@@ -658,36 +658,6 @@ const Checkout = () => {
           if (ok) fireSuccess();
           else toast.info("Aguardando confirmação. Vai receber email assim que pagar.");
         }
-      } else {
-        // Fluxo e2payments (Moçambique)
-        const { data, error } = await supabase.functions.invoke("process-payment", {
-          body: {
-            buyer_token: buyerTokenRef.current,
-            method,
-            phone: payPhone,
-            name,
-            email,
-            whatsapp: whatsapp || undefined,
-            amount: totalPrice,
-            reference: "moonpay",
-            bump_product_ids: bumpIdsPayload,
-            product_id: product.id,
-            user_id: product.user_id,
-            ...utms,
-          },
-        });
-
-        if (!error && data?.status === "approved") {
-          fireSuccess();
-        } else if (!error && data?.status === "pending") {
-          const ok = await pollSale();
-          if (ok) fireSuccess();
-          else toast.info("Pagamento em processamento. Confirme no seu telefone.");
-        } else {
-          const ok = await pollSale();
-          if (ok) fireSuccess();
-          else toast.error(data?.error || "Erro ao processar pagamento. Tente novamente.");
-        }
       }
     } catch {
       toast.info("A verificar o pagamento...");
