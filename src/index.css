@@ -2,8 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 @layer base {
   :root {
@@ -52,6 +50,11 @@
     --shadow-soft: 0 1px 3px hsl(220 20% 10% / 0.04), 0 1px 2px hsl(220 20% 10% / 0.06);
     --shadow-card: 0 4px 24px hsl(220 20% 10% / 0.06);
     --shadow-elevated: 0 12px 40px hsl(220 20% 10% / 0.1);
+    --home-surface: 210 20% 98%;
+    --home-mint: 160 72% 96%;
+    --home-ink: 220 32% 10%;
+    --home-on-ink: 0 0% 100%;
+    --home-wallet-shadow: 0 18px 35px hsl(220 20% 10% / 0.12);
   }
 
   .dark {
@@ -91,6 +94,8 @@
     --sidebar-accent-foreground: 220 10% 85%;
     --sidebar-border: 220 15% 15%;
     --sidebar-ring: 160 84% 45%;
+    --home-surface: 220 18% 8%;
+    --home-mint: 160 25% 12%;
   }
 }
 
@@ -131,4 +136,70 @@
 @layer base {
   html, body { overflow-x: hidden; max-width: 100%; }
   img, video { max-width: 100%; }
+}
+
+/* The reference-inspired typography and spacing are scoped to the homepage. */
+.kashpay-home { font-family: "KashPay Geist", system-ui, sans-serif; letter-spacing: 0; }
+.kashpay-home .font-display, .kashpay-home .font-body { font-family: inherit; letter-spacing: 0; }
+.kashpay-home .container { max-width: 1100px; }
+.kashpay-home header { background: hsl(var(--background)); border-top: 8px solid hsl(var(--home-mint)); }
+.kashpay-home header nav { height: 70px; }
+.kashpay-home main > section { padding-top: 64px; padding-bottom: 64px; background: hsl(var(--background)); }
+.kashpay-home main > #inicio { padding-top: 0; padding-bottom: 30px; background: hsl(var(--home-surface)); }
+.home-payment-stage { position: relative; height: 280px; max-width: 600px; margin: 0 auto 24px; }
+.home-wallet { position: absolute; width: 240px; height: 148px; padding: 22px; border-radius: 8px; box-shadow: var(--home-wallet-shadow); display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; }
+.home-wallet img { height: 26px; width: auto; object-fit: contain; align-self: flex-start; }
+.home-wallet-digits { display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 600; }
+.home-wallet-light { left: 8%; top: 88px; transform: rotate(-14deg); background: hsl(var(--card)); color: hsl(var(--card-foreground)); }
+.home-wallet-green { right: 8%; top: 100px; transform: rotate(12deg); background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+.home-wallet-dark { left: 30%; top: 18px; transform: rotate(6deg); background: hsl(var(--home-ink)); color: hsl(var(--home-on-ink)); }
+.home-hero-copy { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.kashpay-home #inicio h1 { font-size: 48px; line-height: 1.08; margin-top: 14px; }
+.kashpay-home #inicio p.text-lg { font-size: 15px; margin-top: 0; }
+.kashpay-home #inicio ul { margin-top: 20px; font-size: 12px; gap: 12px; }
+.kashpay-home #inicio .mt-9.flex { margin-top: 24px; }
+.kashpay-home #inicio button, .kashpay-home #inicio a.inline-flex { font-size: 13px; height: 42px; padding-left: 20px; padding-right: 20px; }
+.kashpay-home h2.font-display { font-size: 34px; line-height: 1.12; font-weight: 750; }
+.kashpay-home #pagamentos > .container > div { display: block; }
+.kashpay-home #pagamentos > .container > div > div:first-child { max-width: 620px; margin: 0 auto 32px; text-align: center; }
+.kashpay-home #pagamentos article { border-radius: 8px; background: hsl(var(--home-mint)); border-color: transparent; }
+.kashpay-home #pagamentos article:nth-child(2) { background: hsl(var(--home-surface)); }
+.kashpay-home #beneficios .max-w-2xl { margin: auto; text-align: center; }
+.kashpay-home #beneficios .grid { gap: 16px; border: 0; border-radius: 0; background: transparent; }
+.kashpay-home #beneficios .grid > div { background: hsl(var(--home-mint)); border-radius: 8px; }
+.kashpay-home #beneficios .grid > div:nth-child(even) { background: hsl(var(--home-surface)); }
+.kashpay-home #como-funciona ol { gap: 16px; margin-top: 36px; }
+.kashpay-home #como-funciona ol > div { display: none; }
+.kashpay-home #como-funciona li { text-align: left; padding: 28px; border-radius: 8px; background: hsl(var(--home-mint)); }
+.kashpay-home #como-funciona li:nth-of-type(2) { background: hsl(var(--home-surface)); }
+.kashpay-home #como-funciona li > div { margin-left: 0; box-shadow: none; width: 36px; height: 36px; border-radius: 8px; background: hsl(var(--background)); color: hsl(var(--primary)); }
+.kashpay-home #como-funciona h3 { font-size: 18px; }
+.kashpay-home #como-funciona li p { font-size: 14px; }
+.kashpay-home #faq > div { display: block; max-width: 760px; }
+.kashpay-home #faq > div > div:first-child { text-align: center; margin-bottom: 32px; }
+.kashpay-home #faq [data-orientation="vertical"] { border: 0; }
+.kashpay-home #faq [data-state].border-0 { background: hsl(var(--home-surface)); margin-bottom: 8px; border-radius: 6px; padding: 0 20px; }
+.kashpay-home #faq button { font-size: 14px; padding-top: 18px; padding-bottom: 18px; }
+.kashpay-home main > section:last-child { background: hsl(var(--home-ink)); color: hsl(var(--home-on-ink)); }
+.kashpay-home main > section:last-child h2 { color: hsl(var(--primary)); }
+.kashpay-home main > section:last-child p { color: inherit; opacity: 0.75; font-size: 15px; }
+.kashpay-home footer { border: 0; }
+@media (max-width: 767px) {
+  .kashpay-home main > section { padding-top: 44px; padding-bottom: 44px; }
+  .kashpay-home #inicio > .container { padding-top: 18px; padding-bottom: 24px; }
+  .home-payment-stage { height: 180px; max-width: 420px; margin-bottom: 12px; }
+  .home-wallet { width: 160px; height: 100px; padding: 13px; font-size: 10px; }
+  .home-wallet-light { left: 0; top: 60px; }
+  .home-wallet-green { right: 0; top: 65px; }
+  .home-wallet-dark { left: 25%; }
+  .home-wallet-digits { font-size: 12px; }
+  .home-hero-copy { grid-template-columns: 1fr; gap: 16px; }
+  .kashpay-home #inicio h1 { font-size: 30px; }
+  .kashpay-home #inicio p.text-lg { font-size: 13px; }
+  .kashpay-home h2.font-display { font-size: 28px; }
+  .kashpay-home #inicio .mt-9.flex { flex-direction: row; flex-wrap: wrap; }
+  .kashpay-home #beneficios .grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kashpay-home *, .kashpay-home *::before, .kashpay-home *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
