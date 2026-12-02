@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  ArrowUpRight, Bell, BarChart3, CheckCircle2, ChevronDown, DollarSign,
-  LayoutDashboard, Link2, LogOut, Menu, MessageSquare, Moon, Package,
-  Settings, ShoppingCart, Wallet, ShoppingBag, TrendingUp, Eye, XCircle, Sun, X, CreditCard,
+  ArrowUpRight, Bell, BarChart3, CheckCircle2, DollarSign,
+  LayoutDashboard, Link2, LogOut, MessageSquare, Moon, Package,
+  Settings, ShoppingCart, Wallet, ShoppingBag, TrendingUp, Eye, XCircle, Sun, CreditCard,
 } from "lucide-react";
 import kashpayLogo from "@/assets/kashpay-logo.png";
 import { Button } from "@/components/ui/button";
@@ -64,7 +64,17 @@ const overviewStats = [
 const DashboardPreview = () => {
   const [view, setView] = useState("dashboard");
   const [period, setPeriod] = useState("Todas");
-  const [menuOpen, setMenuOpen] = useState(false);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setScale(entry.contentRect.width / 1060);
+    });
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
   const [dark, setDark] = useState(false);
   const active = navItems.find(item => item.key === view) ?? navItems[0];
   const panel = panels[view];
@@ -76,16 +86,15 @@ const DashboardPreview = () => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12"><div className="max-w-2xl"><p className="kp-eyebrow">01 / A SUA CENTRAL DE NEGÓCIOS</p><h2 className="mt-4 font-semibold">Uma visão clara.<br />Um mundo de possibilidades.</h2></div><p className="max-w-xs text-muted-foreground text-sm leading-relaxed">Produtos, vendas e finanças. O que importa para o seu negócio, conectado num único lugar.</p></div>
         <div className={`kp-dashboard ${dark ? "kp-demo-dark" : ""}`} aria-label="Demonstração ilustrativa da plataforma">
           <div className="flex items-center justify-between border-b border-border px-4 sm:px-6 py-3 text-[11px] text-muted-foreground"><span className="flex gap-1.5" aria-hidden="true">{[1,2,3].map(n => <span key={n} className="h-2 w-2 rounded-full bg-border" />)}</span><span>kashpay.shop</span><span>{"\n"}</span></div>
-          <div className="kp-demo-shell">
-            {menuOpen && <div className="kp-demo-backdrop" onClick={() => setMenuOpen(false)} />}
-            <aside className={`kp-demo-sidebar ${menuOpen ? "kp-demo-sidebar-open" : ""}`} aria-label="Menu da prévia">
-              <div className="kp-demo-brand"><img src={kashpayLogo} className="h-8 w-8 rounded-lg" alt="" /><strong className="text-lg">KashPay</strong><Button variant="ghost" size="icon" className="kp-demo-close ml-auto" aria-label="Fechar menu da prévia" onClick={() => setMenuOpen(false)}><X className="h-4 w-4" /></Button></div>
-              <nav className="p-4 space-y-1"><p className="px-3 pb-3 text-[10px] font-semibold uppercase text-muted-foreground">Seu negócio</p>{navItems.map(item => <Button key={item.key} variant="ghost" aria-pressed={view === item.key} onClick={() => { setView(item.key); setMenuOpen(false); }} className={`w-full justify-start h-10 text-sm gap-3 ${view === item.key ? "bg-sidebar-accent text-sidebar-primary" : "text-sidebar-foreground/70"}`}><item.icon className="h-4 w-4" />{item.label}</Button>)}</nav>
+          <div ref={frameRef} className="kp-demo-screen">
+          <div className="kp-demo-shell" style={{ transform: `scale(${scale})` }}>
+            <aside className="kp-demo-sidebar" aria-label="Menu da prévia">
+              <div className="kp-demo-brand"><img src={kashpayLogo} className="h-8 w-8 rounded-lg" alt="" /><strong className="text-lg">KashPay</strong></div>
+              <nav className="p-4 space-y-1"><p className="px-3 pb-3 text-[10px] font-semibold uppercase text-muted-foreground">Seu negócio</p>{navItems.map(item => <Button key={item.key} variant="ghost" aria-pressed={view === item.key} onClick={() => setView(item.key)} className={`w-full justify-start h-10 text-sm gap-3 ${view === item.key ? "bg-sidebar-accent text-sidebar-primary" : "text-sidebar-foreground/70"}`}><item.icon className="h-4 w-4" />{item.label}</Button>)}</nav>
               <Button variant="ghost" className="mx-4 mb-4 mt-auto justify-start text-sm text-muted-foreground gap-3" asChild><Link to="/login"><LogOut className="h-4 w-4" />Sair</Link></Button>
             </aside>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 flex flex-col h-full">
               <header className="kp-demo-header">
-                <Button variant="ghost" size="icon" className="kp-demo-open shrink-0" aria-label="Abrir menu da prévia" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><Menu className="h-5 w-5" /></Button>
                 <span className="min-w-0 truncate text-sm font-semibold">Olá, {DEMO_NAME}</span>
                 <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
                   <span className="kp-demo-menu flex" title="Notificações"><Bell className="h-4 w-4" /></span>
@@ -111,6 +120,7 @@ const DashboardPreview = () => {
                 </> : panel && <div className="py-4"><div className="flex items-center justify-between border-b border-border pb-4 text-xs text-muted-foreground"><span>{panel.columns[0]}</span><span>{panel.columns[1]}</span></div>{panel.rows.map((label,i)=><div key={`${label}-${i}`} className="flex justify-between gap-3 items-center py-5 border-b border-border text-sm"><span className="flex items-center gap-3"><span className="kp-demo-icon"><active.icon className="h-4 w-4" /></span>{label}</span><span className="text-primary text-xs flex items-center gap-1"><CheckCircle2 className="h-3 w-3" />{panel.tag}</span></div>)}</div>}
               </div>
             </div>
+          </div>
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-4 mt-8"><p className="text-sm text-muted-foreground flex items-center gap-2"><BarChart3 className="h-4 w-4 text-primary" />Menos dispersão. Mais controle.</p><Button variant="ghost" className="text-primary gap-2" asChild><Link to="/login">Entrar no meu painel <ArrowUpRight className="h-4 w-4" /></Link></Button></div>
