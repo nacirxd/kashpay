@@ -1,5 +1,9 @@
 # Selected security fixes
 
+## Homepage notifications section
+- [x] Refine the phone mockup, notification hierarchy and editorial layout, only on the homepage.
+- [x] Verify the section at 1280, 768, 393 and 320 px: images render, no horizontal overflow or runtime errors; notification and payment functionality unchanged.
+
 ## Homepage dashboard preview
 - [x] Make the homepage dashboard preview static: no clicking, no internal scrolling, no hover effects — a fixed showcase of the overview screen.
 - [x] Verify the static preview at desktop and mobile widths and confirm the real dashboard, checkout and payments are untouched.
