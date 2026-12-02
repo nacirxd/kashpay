@@ -9,21 +9,21 @@ function EMVChip() {
   return <span className="kp-emv" aria-hidden="true"><span className="kp-emv-core" />{Array.from({ length: 6 }, (_, i) => <span className={`kp-emv-pad kp-emv-pad-${i + 1}`} key={i} />)}</span>;
 }
 
-function CardFace({ edition, variant }: { edition: string; variant: string }) {
+function CardFace({ edition, variant, name }: { edition: string; variant: string; name: string }) {
   return (
-    <div className={`kp-bank-card kp-bank-card--${variant}`} role="img" aria-label={`Cartão virtual KashPay ${edition}, acabamento metálico e chip EMV`}>
+    <div className={`kp-bank-card kp-bank-card--${variant}`} role="img" aria-label={`Cartão virtual KashPay ${edition} de ${name}, acabamento metálico e chip EMV`}>
       <div className="kp-card-grain" aria-hidden="true" />
       <div className="kp-card-brand"><span>KashPay</span><CardMark /></div>
       <div className="kp-card-chip-row"><EMVChip /><span className="kp-contactless" aria-hidden="true"><i /><i /><i /></span></div>
-      <div className="kp-card-bottom"><span className="kp-card-edition">{edition}</span><span className="kp-card-detail">K / PAYMENTS</span></div>
+      <div className="kp-card-bottom"><span className="kp-card-edition">{name}</span><span className="kp-card-detail">{edition}</span></div>
       <span className="kp-card-edge" aria-hidden="true" />
     </div>
   );
 }
 
-export function EmeraldCard() { return <CardFace edition="Emerald" variant="emerald" />; }
-export function MidnightCard() { return <CardFace edition="Midnight" variant="midnight" />; }
-export function PlatinumCard() { return <CardFace edition="Platinum" variant="platinum" />; }
+export function EmeraldCard() { return <CardFace edition="Emerald" variant="emerald" name="Kollan" />; }
+export function MidnightCard() { return <CardFace edition="Midnight" variant="midnight" name="Norberto" />; }
+export function PlatinumCard() { return <CardFace edition="Platinum" variant="platinum" name="Agostinho" />; }
 
 export default function BankCards() {
   const scene = useRef<HTMLDivElement>(null);
