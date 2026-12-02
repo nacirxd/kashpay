@@ -1,5 +1,9 @@
 # Selected security fixes
 
+## Homepage dashboard preview
+- [x] Make the homepage dashboard preview static: no clicking, no internal scrolling, no hover effects — a fixed showcase of the overview screen.
+- [x] Verify the static preview at desktop and mobile widths and confirm the real dashboard, checkout and payments are untouched.
+
 ## Premium public homepage
 - [x] Rebuild the hero with three React/CSS cards and refine the full homepage composition, retaining existing navigation and illustrations.
 - [x] Verify card proportions, motion/reduced motion, five viewport widths and homepage flows, with no application or backend changes.
