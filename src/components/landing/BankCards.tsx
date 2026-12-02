@@ -15,7 +15,11 @@ function CardFace({ edition, variant, name }: { edition: string; variant: string
       <div className="kp-card-grain" aria-hidden="true" />
       <div className="kp-card-brand"><span>KashPay</span><CardMark /></div>
       <div className="kp-card-chip-row"><EMVChip /><span className="kp-contactless" aria-hidden="true"><i /><i /><i /></span></div>
-      <div className="kp-card-bottom"><span className="kp-card-edition">{name}</span><span className="kp-card-detail">{edition}</span></div>
+      <div className="kp-card-bottom">
+        <span className="kp-card-edition">{name}</span>
+        <span className="kp-card-number" aria-hidden="true"><span>4430</span><span className="kp-card-number-mask">••••</span><span className="kp-card-number-mask">••••</span><span>3749</span></span>
+        <span className="kp-card-detail">{edition}</span>
+      </div>
       <span className="kp-card-edge" aria-hidden="true" />
     </div>
   );
