@@ -2,7 +2,7 @@ import kashpayLogo from "@/assets/kashpay-logo.png";
 import { Link } from "react-router-dom";
 
 const FooterSection = () => (
-  <footer className="border-t border-border/70">
+  <footer className="kp-footer border-t border-border/70">
     <div className="container px-5 md:px-8 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
       <div className="space-y-3 sm:col-span-2 lg:col-span-1">
         <div className="flex items-center gap-2.5">
@@ -37,7 +37,7 @@ const FooterSection = () => (
       </div>
     </div>
     <div className="border-t border-border/70">
-      <p className="container px-5 md:px-8 py-6 text-xs text-muted-foreground">© {new Date().getFullYear()} KashPay. Todos os direitos reservados.</p>
+      <div className="container px-5 md:px-8 py-6 flex flex-wrap justify-between gap-3 text-xs text-muted-foreground"><p>© {new Date().getFullYear()} KashPay. Todos os direitos reservados.</p><p>Moçambique <span className="text-primary mx-2">/</span> M-Pesa · e-Mola</p></div>
     </div>
   </footer>
 );

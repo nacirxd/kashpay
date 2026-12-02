@@ -1,6 +1,8 @@
 # Selected security fixes
 
 ## Premium public homepage
+- [x] Rebuild the hero with three React/CSS cards and refine the full homepage composition, retaining existing navigation and illustrations.
+- [x] Verify card proportions, motion/reduced motion, five viewport widths and homepage flows, with no application or backend changes.
 - [x] Replace hero cards with realistic branded metal mockups and refine homepage consistency without changing application flows.
 - [x] Verify the revised hero and homepage interactions on six desktop/tablet/mobile widths, including 2264 px.
 - [x] Redesign only public homepage sections with a full-bleed visual opening, interactive platform illustration, payment notifications, methods, benefits and security.

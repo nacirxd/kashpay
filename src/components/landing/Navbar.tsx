@@ -1,7 +1,7 @@
 import kashpayLogo from "@/assets/kashpay-logo.png";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ArrowUpRight } from "lucide-react";
 import { useState, useEffect } from "react";
 
 const links = [
@@ -26,7 +26,7 @@ const Navbar = () => {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
+      className={`kp-navbar sticky top-0 z-50 transition-all duration-300 ${
         scrolled || open ? "border-b border-border/60 bg-background/80 backdrop-blur-xl" : "border-b border-transparent bg-transparent"
       }`}
     >
@@ -46,7 +46,7 @@ const Navbar = () => {
 
         <div className="hidden lg:flex items-center gap-2">
           <Button variant="ghost" size="sm" className="font-semibold" onClick={() => navigate("/login")}>Entrar</Button>
-          <Button size="sm" className="rounded-md font-semibold px-5" onClick={() => navigate("/registro")}>Criar conta</Button>
+          <Button size="sm" className="rounded-md font-semibold px-5 gap-2" onClick={() => navigate("/registro")}>Criar conta <ArrowUpRight className="h-3.5 w-3.5" /></Button>
         </div>
 
         <Button variant="ghost" size="icon"

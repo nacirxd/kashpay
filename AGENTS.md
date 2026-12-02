@@ -4,4 +4,5 @@
 - Seller registration uses the standard Auth signUp endpoint, with profile status remaining pending and ProtectedRoute enforcing approval; why: registration must not depend on the legacy WhatsApp OTP service or grant dashboard access.
 - Scope homepage and dashboard redesign tokens under `.fintech-theme`; why: shared CSS must not restyle checkout or payment fields.
 - Keep public-homepage composition styles scoped to `.fintech-public` in its landing stylesheet; why: homepage-only redesigns must not change dashboard presentation or application flows.
+- Implement homepage card variants through a shared code-rendered face and isolated card stylesheet, with pointer updates batched per animation frame; why: consistent materials and lightweight interaction should not trigger React renders or alter application pages.
 - Dashboard balance is a read-only projection of the existing Finances release and withdrawal rules; why: the overview must not introduce a different withdrawable balance.

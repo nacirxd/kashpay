@@ -1,29 +1,25 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ArrowDown } from "lucide-react";
 import { Link } from "react-router-dom";
-import cards from "@/assets/kashpay-metal-studio.webp.asset.json";
-import mobileCards from "@/assets/kashpay-metal-mobile.webp.asset.json";
+import BankCards from "./BankCards";
 import mpesaLogo from "@/assets/mpesa.svg";
 import emolaLogo from "@/assets/emola.svg";
 
 const HeroSection = () => (
   <>
     <section id="inicio" className="kp-hero relative overflow-hidden">
-      <picture>
-        <source media="(max-width: 767px)" srcSet={mobileCards.url} />
-        <img src={cards.url} alt="Mockups KashPay em metal escovado esmeralda e azul-marinho, com chip EMV e acabamento polido" className="kp-hero-art" width={1792} height={1008} fetchPriority="high" />
-      </picture>
       <div className="container relative px-5 md:px-8">
         <div className="kp-hero-copy">
-          <p className="kp-eyebrow flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-primary" /> FEITO PARA O SEU PRÓXIMO PASSO</p>
-          <h1 className="mt-6 font-semibold">KashPay<span className="block mt-4">Ideias que vendem.<br /><span className="text-primary">Pagamentos<br className="hidden lg:block" /> que conectam.</span></span></h1>
+          <p className="kp-eyebrow flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-primary" /> PAGAMENTOS DIGITAIS · MOÇAMBIQUE</p>
+          <h1 className="mt-6 font-semibold">KashPay<span className="block mt-4">O seu talento.<br />O seu próximo<br /><span className="text-primary">pagamento.</span></span></h1>
           <p className="mt-7 max-w-sm text-muted-foreground leading-relaxed">O seu talento merece ir mais longe. Venda produtos digitais e receba com M-Pesa e e-Mola, numa só plataforma.</p>
           <div className="mt-8 flex flex-wrap gap-3 items-center">
-            <Button size="lg" className="kp-button group gap-3" asChild><Link to="/registro">Começar agora <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link></Button>
-            <Button size="lg" variant="ghost" className="gap-2" asChild><a href="#painel">Explorar a KashPay <ArrowDown className="h-4 w-4" /></a></Button>
+            <Button size="lg" className="kp-button group gap-3" asChild><Link to="/registro">Criar conta <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link></Button>
+            <Button size="lg" variant="ghost" className="kp-secondary-button gap-2" asChild><a href="#painel">Conhecer a plataforma <ArrowDown className="h-4 w-4" /></a></Button>
           </div>
           <p className="mt-5 text-xs text-muted-foreground">Da sua ideia à primeira venda.</p>
         </div>
+        <BankCards />
       </div>
     </section>
     <div className="kp-payment-strip border-y border-border">
