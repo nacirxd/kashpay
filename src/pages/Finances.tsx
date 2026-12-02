@@ -3,8 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { formatMZN } from "@/lib/currency";
-import { motion } from "framer-motion";
-import { DollarSign, TrendingUp, Clock, AlertTriangle, Wallet, Send, Plus, Save, CreditCard } from "lucide-react";
+import { motion, MotionConfig } from "framer-motion";
+import { DollarSign, TrendingUp, Clock, Wallet, Send, Plus, Save, CreditCard, ArrowUpRight, Receipt, CalendarDays } from "lucide-react";
 import { formatDateMZ } from "@/lib/timezone";
 import mpesaLogo from "@/assets/mpesa-2.svg";
 import emolaLogo from "@/assets/emola-2.svg";
@@ -13,6 +13,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { FinancialProgress, FinancialGoals } from "@/components/finance/FinancialProgress";
+import { FinanceCharts, FinanceMovements } from "@/components/finance/FinanceActivity";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import "@/components/finance/finances.css";
 
 const WITHDRAW_FEE_RATE = 0.15;
 
@@ -23,6 +27,9 @@ const Finances = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"resumo" | "saque">("resumo");
   const [showWithdrawForm, setShowWithdrawForm] = useState(false);
+  const [period, setPeriod] = useState("all");
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const [holderName, setHolderName] = useState("KashPay");
 
   // Withdraw form
   const [valor, setValor] = useState("");
@@ -42,12 +49,13 @@ const Finances = () => {
     Promise.all([
       supabase.from("sales").select("*, products!sales_product_id_fkey(nome)").eq("user_id", user.id).order("created_at", { ascending: false }),
       supabase.from("withdrawals").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
-      supabase.from("profiles").select("mpesa_nome, mpesa_telefone, emola_nome, emola_telefone, banco_nome, banco_conta").eq("user_id", user.id).single(),
+      supabase.from("profiles").select("nome, mpesa_nome, mpesa_telefone, emola_nome, emola_telefone, banco_nome, banco_conta").eq("user_id", user.id).single(),
     ]).then(([salesRes, withdrawRes, profileRes]) => {
       setSales(salesRes.data || []);
       setWithdrawals(withdrawRes.data || []);
       if (profileRes.data) {
         const p = profileRes.data as any;
+        if (typeof p.nome === "string" && p.nome.trim()) setHolderName(p.nome.trim());
         const info = {
           mpesa_nome: p.mpesa_nome || "",
           mpesa_telefone: p.mpesa_telefone || "",
@@ -60,7 +68,26 @@ const Finances = () => {
         setEditPayment(info);
       }
       setLoading(false);
+      setUpdatedAt(new Date());
     });
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    const refresh = async () => {
+      if (document.hidden) return;
+      const [salesRes, withdrawRes] = await Promise.all([
+        supabase.from("sales").select("*, products!sales_product_id_fkey(nome)").eq("user_id", user.id).order("created_at", { ascending: false }),
+        supabase.from("withdrawals").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
+      ]);
+      if (salesRes.error || withdrawRes.error) return;
+      setSales(salesRes.data || []);
+      setWithdrawals(withdrawRes.data || []);
+      setUpdatedAt(new Date());
+    };
+    const interval = window.setInterval(refresh, 60_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { window.clearInterval(interval); document.removeEventListener("visibilitychange", refresh); };
   }, [user]);
 
   // Pre-fill form when method changes or payment info loads
@@ -108,20 +135,6 @@ const Finances = () => {
     };
   }, [sales, withdrawals]);
 
-  const statusColors: Record<string, string> = {
-    approved: "text-primary",
-    pending: "text-yellow-600",
-    refunded: "text-orange-500",
-    chargeback: "text-destructive",
-  };
-
-  const statusLabels: Record<string, string> = {
-    approved: "Aprovado",
-    pending: "Pendente",
-    refunded: "Reembolsado",
-    chargeback: "Chargeback",
-  };
-
   const withdrawStatusLabels: Record<string, string> = {
     pendente: "Pendente",
     aprovado: "Aprovado",
@@ -130,17 +143,27 @@ const Finances = () => {
   };
 
   const withdrawStatusColors: Record<string, string> = {
-    pendente: "text-yellow-600",
-    aprovado: "text-blue-500",
+    pendente: "text-warning",
+    aprovado: "text-chart-2",
     pago: "text-primary",
     rejeitado: "text-destructive",
   };
 
+  const cumulativeRevenue = useMemo(() => sales.filter(s => s.status === "approved").reduce((total, s) => total + Number(s.valor), 0), [sales]);
+  const periodData = useMemo(() => {
+    const cutoff = period === "all" ? 0 : Date.now() - Number(period) * 24 * 60 * 60 * 1000;
+    const selectedSales = sales.filter(s => new Date(s.created_at).getTime() >= cutoff);
+    const selectedWithdrawals = withdrawals.filter(w => new Date(w.created_at).getTime() >= cutoff);
+    const approved = selectedSales.filter(s => s.status === "approved");
+    const revenue = approved.reduce((total, s) => total + Number(s.valor), 0);
+    return { sales: selectedSales, withdrawals: selectedWithdrawals, revenue, ticket: approved.length ? revenue / approved.length : 0 };
+  }, [sales, withdrawals, period]);
   const summaryCards = [
-    { label: "Saldo disponível", value: formatMZN(summary.saldo), icon: DollarSign, color: "text-primary" },
-    { label: "Pendente", value: formatMZN(summary.pendente), icon: Clock, color: "text-yellow-600" },
-    { label: "Reembolsado", value: formatMZN(summary.reembolsado), icon: AlertTriangle, color: "text-orange-500" },
-    { label: "Total transações", value: summary.total.toString(), icon: TrendingUp, color: "text-foreground" },
+    { label: "Faturamento total", value: formatMZN(periodData.revenue), icon: DollarSign, color: "text-primary", note: "Aprovado no período" },
+    { label: "Saldo disponível", value: formatMZN(summary.saldo), icon: Wallet, color: "text-primary", note: "Posição atual · para saque" },
+    { label: "Pendente / a liberar", value: formatMZN(summary.pendente), icon: Clock, color: "text-warning", note: "Posição atual" },
+    { label: "Total de transações", value: periodData.sales.length.toLocaleString("pt-BR"), icon: Receipt, color: "text-chart-2", note: "Vendas no período" },
+    { label: "Ticket médio", value: formatMZN(periodData.ticket), icon: TrendingUp, color: "text-chart-2", note: "Vendas aprovadas" },
   ];
 
   const handleWithdraw = async (e: React.FormEvent): Promise<boolean> => {
@@ -222,7 +245,14 @@ const Finances = () => {
 
   return (
     <DashboardLayout>
-      <h1 className="text-lg font-semibold mb-6">Finanças</h1>
+      <MotionConfig reducedMotion="user"><div className="kp-finances">
+      <header className="kf-header">
+        <div><p className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase text-primary"><Wallet size={13} />Sua central financeira</p><h1>Finanças</h1><p className="mt-2 text-sm text-muted-foreground">Seu faturamento, suas conquistas, seu próximo nível.</p></div>
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="kf-updated" role="status">{loading ? "Atualizando dados" : updatedAt ? `Atualizado às ${updatedAt.toLocaleTimeString("pt-BR", { timeZone: "Africa/Maputo", hour: "2-digit", minute: "2-digit" })}` : "Dados financeiros"}</span>
+          <Select value={period} onValueChange={setPeriod}><SelectTrigger className="w-48" aria-label="Período financeiro"><CalendarDays className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" /><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todo o período</SelectItem><SelectItem value="7">Últimos 7 dias</SelectItem><SelectItem value="30">Últimos 30 dias</SelectItem><SelectItem value="90">Últimos 90 dias</SelectItem></SelectContent></Select>
+        </div>
+      </header>
 
       {loading ? (
         <div className="flex justify-center py-20">
@@ -230,21 +260,24 @@ const Finances = () => {
         </div>
       ) : (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <FinancialProgress revenue={cumulativeRevenue} holder={holderName} />
+          <div className="kf-metrics">
             {summaryCards.map((card, i) => (
-              <motion.div key={card.label} className="rounded-xl border border-border/50 bg-card p-5 shadow-soft" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
-                <div className="flex items-center justify-between mb-2">
+              <motion.div key={card.label} className="kf-metric" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
+                <div className="flex items-center justify-between gap-2 mb-2">
                   <span className="text-xs text-muted-foreground">{card.label}</span>
-                  <card.icon className={`h-4 w-4 ${card.color}`} />
+                  <card.icon className={`h-4 w-4 shrink-0 ${card.color}`} />
                 </div>
-                <div className="text-xl font-bold">{card.value}</div>
+                <div className="kf-metric-value">{card.value}</div>
+                <p className="mt-2 text-[10px] text-muted-foreground">{card.note}</p>
               </motion.div>
             ))}
           </div>
 
           {/* Tabs */}
-          <div className="flex gap-1 rounded-lg bg-muted/50 p-1 w-fit">
-            <button
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+            <div className="flex gap-1 rounded-lg bg-muted p-1 w-fit" role="tablist" aria-label="Visão financeira">
+            <Button variant="ghost" role="tab" aria-selected={activeTab === "resumo"}
               onClick={() => setActiveTab("resumo")}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 activeTab === "resumo" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
@@ -252,8 +285,8 @@ const Finances = () => {
             >
               <TrendingUp className="inline-block h-4 w-4 mr-1.5 -mt-0.5" />
               Resumo
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost" role="tab" aria-selected={activeTab === "saque"}
               onClick={() => setActiveTab("saque")}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 activeTab === "saque" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
@@ -261,44 +294,23 @@ const Finances = () => {
             >
               <Wallet className="inline-block h-4 w-4 mr-1.5 -mt-0.5" />
               Saque
-            </button>
+            </Button>
+            </div>
+            {activeTab === "resumo" && <Button variant="outline" size="sm" onClick={() => setActiveTab("saque")}>Gerir saques<ArrowUpRight className="ml-2 h-4 w-4" /></Button>}
           </div>
 
           {activeTab === "resumo" && (
-            <motion.div className="rounded-xl border border-border/50 bg-card shadow-soft" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border/50">
-                      <th className="px-6 py-3 text-left font-medium text-muted-foreground">Produto</th>
-                      <th className="px-6 py-3 text-left font-medium text-muted-foreground">Valor</th>
-                      <th className="px-6 py-3 text-left font-medium text-muted-foreground">Status</th>
-                      <th className="px-6 py-3 text-left font-medium text-muted-foreground">UTM Source</th>
-                      <th className="px-6 py-3 text-left font-medium text-muted-foreground">Data</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/50">
-                    {sales.length === 0 ? (
-                      <tr><td colSpan={5} className="px-6 py-8 text-center text-muted-foreground">Nenhuma transação registrada.</td></tr>
-                    ) : sales.map((s) => (
-                      <tr key={s.id} className="hover:bg-muted/30 transition-colors">
-                        <td className="px-6 py-3 font-medium">{(s.products as any)?.nome || "-"}</td>
-                        <td className="px-6 py-3">{formatMZN(Number(s.valor))}</td>
-                        <td className={`px-6 py-3 font-medium ${statusColors[s.status] || ""}`}>{statusLabels[s.status] || s.status}</td>
-                        <td className="px-6 py-3 text-muted-foreground">{s.utm_source || "-"}</td>
-                        <td className="px-6 py-3 text-muted-foreground">{formatDateMZ(s.created_at)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </motion.div>
+            <div>
+              <FinanceCharts sales={periodData.sales} available={summary.saldo} held={summary.pendente} refunded={summary.reembolsado} />
+              <FinancialGoals revenue={cumulativeRevenue} />
+              <FinanceMovements sales={periodData.sales} withdrawals={periodData.withdrawals} />
+            </div>
           )}
 
           {activeTab === "saque" && (
             <div className="space-y-6">
               {/* Métodos de pagamento guardados */}
-              <motion.div className="rounded-xl border border-border/50 bg-card p-6 shadow-soft" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+              <motion.div className="kf-methods" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-sm font-semibold flex items-center gap-2">
                     <CreditCard className="h-4 w-4 text-primary" />
@@ -310,7 +322,7 @@ const Finances = () => {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* M-Pesa */}
-                  <div className="space-y-3 rounded-lg border border-border/50 p-4">
+                  <div className="space-y-3 kf-payment-method">
                     <h3 className="text-sm font-medium flex items-center gap-2">
                       <img src={mpesaLogo} alt="M-Pesa" className="h-6 w-6 rounded" />
                       M-Pesa
@@ -325,7 +337,7 @@ const Finances = () => {
                     </div>
                   </div>
                   {/* e-Mola */}
-                  <div className="space-y-3 rounded-lg border border-border/50 p-4">
+                  <div className="space-y-3 kf-payment-method">
                     <h3 className="text-sm font-medium flex items-center gap-2">
                       <img src={emolaLogo} alt="e-Mola" className="h-6 w-6 rounded" />
                       e-Mola
@@ -414,9 +426,10 @@ const Finances = () => {
                 </Dialog>
               </div>
 
-              <motion.div className="rounded-xl border border-border/50 bg-card shadow-soft" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+              <motion.div className="kf-section border-t border-border" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+                <h2 className="mb-4">Histórico de saques</h2>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="kf-table">
                     <thead>
                       <tr className="border-b border-border/50">
                         <th className="px-6 py-3 text-left font-medium text-muted-foreground">Valor</th>
@@ -449,6 +462,7 @@ const Finances = () => {
           )}
         </div>
       )}
+      </div></MotionConfig>
     </DashboardLayout>
   );
 };

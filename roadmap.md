@@ -1,5 +1,11 @@
 # Selected security fixes
 
+## Premium Finanças redesign
+- [x] Add real-revenue Emerald, Platinum and Midnight progression with seven threshold/progress tests.
+- [x] Refresh Finanças metrics, period filtering, charts, movements and goals; preserve all withdrawal forms and calculations.
+- [x] Verify signed-in real-data experience at 1950, 1280, 768, 393 and 320 px, dark mode and reduced motion; 22 tests pass. Withdrawal dialog tested without submitting a real payout.
+- [ ] Confirm the net-profit definition — awaiting the user's cost/tax choice; omit this metric meanwhile.
+
 ## Finance navigation icon
 - [x] Use a wallet icon for Finanças in the seller menu and homepage preview; verified both icons and signed-in navigation to /financas.
 

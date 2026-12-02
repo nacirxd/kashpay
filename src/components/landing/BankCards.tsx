@@ -25,9 +25,9 @@ function CardFace({ edition, variant, name, lastDigits = "3749" }: { edition: st
   );
 }
 
-export function EmeraldCard() { return <CardFace edition="Emerald" variant="emerald" name="Kollan" />; }
-export function MidnightCard() { return <CardFace edition="Midnight" variant="midnight" name="Norberto" />; }
-export function PlatinumCard() { return <CardFace edition="Platinum" variant="platinum" name="Agostinho" lastDigits="7394" />; }
+export function EmeraldCard({ name = "Kollan" }: { name?: string } = {}) { return <CardFace edition="Emerald" variant="emerald" name={name} />; }
+export function MidnightCard({ name = "Norberto" }: { name?: string } = {}) { return <CardFace edition="Midnight" variant="midnight" name={name} />; }
+export function PlatinumCard({ name = "Agostinho" }: { name?: string } = {}) { return <CardFace edition="Platinum" variant="platinum" name={name} lastDigits="7394" />; }
 
 export default function BankCards() {
   const scene = useRef<HTMLDivElement>(null);

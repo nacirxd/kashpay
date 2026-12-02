@@ -7,3 +7,5 @@
 - Render the homepage dashboard preview in a fixed desktop canvas scaled with ResizeObserver, with an internally scrollable content pane; why: retain the landscape screen and expanded sidebar at every viewport without altering the real dashboard.
 - Implement homepage card variants through a shared code-rendered face and isolated card stylesheet, with pointer updates batched per animation frame; why: consistent materials and lightweight interaction should not trigger React renders or alter application pages.
 - Dashboard balance is a read-only projection of the existing Finances release and withdrawal rules; why: the overview must not introduce a different withdrawable balance.
+- Keep Finanças card progression and filtered chart metrics as client-side projections of approved sales, separate from withdrawal balances; why: visual levels and period filters must never change payout eligibility or the other dashboard tiers.
+- Reuse the existing independent bank-card variants in Finanças with optional holder names and styles scoped to the homepage or Finanças root; why: maintain one card identity without leaking finance styling to other application screens.
