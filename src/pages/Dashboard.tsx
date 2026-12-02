@@ -165,11 +165,11 @@ const Dashboard = () => {
   }, [filteredSales]);
 
   const statCards = [
-    { label: "Receita total", value: formatMZN(stats.receita), icon: DollarSign, accent: "from-primary/20 to-primary/5", iconColor: "text-primary" },
-    { label: "Vendas", value: stats.vendas.toString(), icon: ShoppingBag, accent: "from-blue-500/20 to-blue-500/5", iconColor: "text-chart-2" },
-    { label: "Ticket médio", value: formatMZN(stats.ticket), icon: TrendingUp, accent: "from-amber-500/20 to-amber-500/5", iconColor: "text-warning" },
-    { label: "Conversão", value: `${stats.conversao.toFixed(1)}%`, icon: Eye, accent: "from-violet-500/20 to-violet-500/5", iconColor: "text-chart-4", good: stats.conversao > 50 },
-    { label: "Abandono", value: `${stats.abandono.toFixed(1)}%`, icon: XCircle, accent: "from-destructive/20 to-destructive/5", iconColor: "text-destructive", good: stats.abandono < 50 },
+    { label: "Receita total", value: formatMZN(stats.receita), icon: DollarSign, iconColor: "text-primary" },
+    { label: "Vendas", value: stats.vendas.toString(), icon: ShoppingBag, iconColor: "text-chart-2" },
+    { label: "Ticket médio", value: formatMZN(stats.ticket), icon: TrendingUp, iconColor: "text-warning" },
+    { label: "Conversão", value: `${stats.conversao.toFixed(1)}%`, icon: Eye, iconColor: "text-chart-4", good: stats.conversao > 50 },
+    { label: "Abandono", value: `${stats.abandono.toFixed(1)}%`, icon: XCircle, iconColor: "text-destructive", good: stats.abandono < 50 },
   ];
 
   const presets: { label: string; value: FilterPreset }[] = [

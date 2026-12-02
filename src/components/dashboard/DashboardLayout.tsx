@@ -24,11 +24,11 @@ const navItems = [
 ];
 
 const TIERS = [
-  { label: "Bronze", min: 0, max: 100_000, bg: "bg-amber-100", color: "text-amber-700", icon: "🥉" },
-  { label: "Prata", min: 100_000, max: 500_000, bg: "bg-slate-100", color: "text-slate-500", icon: "🥈" },
-  { label: "Ouro", min: 500_000, max: 1_000_000, bg: "bg-yellow-100", color: "text-yellow-500", icon: "🥇" },
-  { label: "Diamante", min: 1_000_000, max: 5_000_000, bg: "bg-cyan-100", color: "text-cyan-500", icon: "💎" },
-  { label: "Elite", min: 5_000_000, max: 10_000_000, bg: "bg-purple-100", color: "text-purple-500", icon: "👑" },
+  { label: "Bronze", min: 0, max: 100_000, icon: "🥉" },
+  { label: "Prata", min: 100_000, max: 500_000, icon: "🥈" },
+  { label: "Ouro", min: 500_000, max: 1_000_000, icon: "🥇" },
+  { label: "Diamante", min: 1_000_000, max: 5_000_000, icon: "💎" },
+  { label: "Elite", min: 5_000_000, max: 10_000_000, icon: "👑" },
 ];
 
 function formatTierValue(v: number) {

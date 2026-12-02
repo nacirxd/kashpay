@@ -194,12 +194,16 @@
 .fintech-dashboard .rounded-2xl { border-radius: 8px; }
 .fintech-dashboard .tracking-tight, .fintech-public .tracking-tight { letter-spacing: 0; }
 .fintech-hero { height: 620px; }
-.fintech-hero-image { object-position: center; }
+.fintech-hero-image { object-position: center; object-fit: fill; }
 .fintech-dashboard .recharts-wrapper { max-width: 100%; }
 @media(max-width: 767px) {
   .fintech-public h2 { font-size: 28px; }
-  .fintech-hero { height: 700px; }
-  .fintech-hero-image { height: 300px; object-position: 79% center; }
+  .fintech-hero { height: auto; min-height: 650px; }
+  .fintech-hero-image { height: 220px; object-fit: cover; object-position: 79% center; }
+  .fintech-hero > .container { height: auto; padding-top: 230px; padding-bottom: 32px; }
+  .fintech-hero h1 { font-size: 40px; }
+  .fintech-hero h1 > span { font-size: 30px; }
+  .fintech-hero .max-w-\[530px\] > p:first-child { font-size: 10px; }
 }
 @media(prefers-reduced-motion: reduce) {
   .fintech-theme *, .fintech-theme *::before, .fintech-theme *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
