@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
-import { normalizeAppearance } from "@/lib/checkoutAppearance";
+import { normalizeAppearance, appearanceStyle } from "@/lib/checkoutAppearance";
 import "@/components/checkout/appearance.css";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -773,15 +773,15 @@ const Checkout = () => {
   }
 
   return (
-    <div className="kp-checkout-appearance min-h-screen bg-muted/30 text-foreground" data-theme={appearance.theme}>
+    <div className="kp-checkout-appearance min-h-screen bg-muted/30 text-foreground" data-theme={appearance.theme} style={appearanceStyle(appearance) as React.CSSProperties}>
       <div className="bg-destructive text-destructive-foreground text-center py-2.5 text-sm font-bold tracking-wide">
         Oferta expira em <span className="font-mono">{formatTime(countdown)}</span>
       </div>
+      {appearance.banner && <img src={supabase.storage.from("product-images").getPublicUrl(appearance.banner).data.publicUrl} alt={appearance.bannerAlt || product.nome} className="mx-auto block h-auto w-full max-w-[420px]" />}
 
       <div className="flex justify-center px-4 py-8">
         <motion.div className="w-full max-w-[420px]" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="rounded-xl border border-border/50 bg-card shadow-card overflow-hidden">
-            {appearance.banner && <img src={supabase.storage.from("product-images").getPublicUrl(appearance.banner).data.publicUrl} alt={appearance.bannerAlt || product.nome} className="h-auto w-full" />}
             <div className="flex items-center justify-between px-5 pt-5 pb-3">
               <span className="flex items-center gap-1.5 text-sm font-bold text-foreground">
                 <ShieldCheck className="h-4 w-4 text-primary" />

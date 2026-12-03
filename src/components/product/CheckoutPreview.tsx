@@ -15,8 +15,8 @@ const META: Record<Method, { label: string; logo: string; stacked?: boolean }> =
 };
 
 /** Static replica of the public checkout (src/pages/Checkout.tsx) for the product editor. Nothing here submits or charges. */
-export default function CheckoutPreview({ theme, bannerUrl, bannerAlt, name, description, imageUrl, price, currency, paymentMethods }: {
-  theme: string; bannerUrl: string; bannerAlt: string; name: string; description: string;
+export default function CheckoutPreview({ theme, style, bannerUrl, bannerAlt, name, description, imageUrl, price, currency, paymentMethods }: {
+  theme: string; style?: Record<string, string>; bannerUrl: string; bannerAlt: string; name: string; description: string;
   imageUrl: string; price: string; currency: "MZN" | "AOA"; paymentMethods: string[];
 }) {
   const isAOA = currency === "AOA";
@@ -28,11 +28,11 @@ export default function CheckoutPreview({ theme, bannerUrl, bannerAlt, name, des
   const active = methods.includes(method) ? method : methods[0];
   const title = name || "Nome do produto";
 
-  return <div className="kp-checkout-appearance pointer-events-auto bg-muted/30 text-foreground" data-theme={theme} aria-label="Prévia do checkout">
+  return <div className="kp-checkout-appearance pointer-events-auto bg-muted/30 text-foreground" data-theme={theme} style={style as React.CSSProperties} aria-label="Prévia do checkout">
     <div className="bg-destructive py-2.5 text-center text-sm font-bold tracking-wide text-destructive-foreground">Oferta expira em <span className="font-mono">10:00</span></div>
+    {bannerUrl && <img src={bannerUrl} alt={bannerAlt || title} className="mx-auto block h-auto w-full max-w-[420px]" />}
     <div className="flex justify-center px-4 py-8">
       <div className="w-full max-w-[420px] overflow-hidden rounded-xl border border-border/50 bg-card shadow-card">
-        {bannerUrl && <img src={bannerUrl} alt={bannerAlt || title} className="h-auto w-full" />}
         <div className="flex items-center justify-between px-5 pb-3 pt-5">
           <span className="flex items-center gap-1.5 text-sm font-bold"><ShieldCheck className="h-4 w-4 text-primary" />Compra segura</span>
           <span className="flex items-center gap-1.5 text-sm text-muted-foreground"><img src={isAOA ? "https://flagcdn.com/w40/ao.png" : "https://flagcdn.com/w40/mz.png"} alt={isAOA ? "AO" : "MZ"} className="h-3.5 w-5 rounded-sm object-cover" />{isAOA ? "Angola" : "Moçambique"}</span>

@@ -17,7 +17,8 @@ export function provinceFor(country: "mz" | "za", index: number): string {
   return provinces[((Math.floor(index) % provinces.length) + provinces.length) % provinces.length];
 }
 export type CheckoutAppearance = {
-  theme: "original" | "emerald" | "ruby" | "ocean";
+  theme: "original" | "emerald" | "ruby" | "ocean" | "custom";
+  color: string;
   banner: string;
   bannerAlt: string;
   popupEnabled: boolean;
@@ -31,7 +32,7 @@ export type CheckoutAppearance = {
   position: "left" | "right";
 };
 export const defaultAppearance: CheckoutAppearance = {
-  theme: "original", banner: "", bannerAlt: "", popupEnabled: false,
+  theme: "original", color: "#16a34a", banner: "", bannerAlt: "", popupEnabled: false,
   message: "{nome} acessou {produto}", country: "mz", gender: "all",
   delay: 8, interval: 20, duration: 5, limit: 5, position: "left",
 };
@@ -40,7 +41,8 @@ const bounded = (value: unknown, fallback: number, min: number, max: number) =>
 export function normalizeAppearance(raw: unknown): CheckoutAppearance {
   const r = raw && typeof raw === "object" ? raw as Record<string, unknown> : {};
   return {
-    theme: ["emerald", "ruby", "ocean"].includes(String(r.theme)) ? r.theme as CheckoutAppearance["theme"] : "original",
+    theme: ["emerald", "ruby", "ocean", "custom"].includes(String(r.theme)) ? r.theme as CheckoutAppearance["theme"] : "original",
+    color: typeof r.color === "string" && /^#[0-9a-f]{6}$/i.test(r.color) ? r.color.toLowerCase() : defaultAppearance.color,
     banner: typeof r.banner === "string" && /^[a-f0-9-]{36}\/checkout-[\w.-]+$/.test(r.banner) ? r.banner : "",
     bannerAlt: typeof r.bannerAlt === "string" ? r.bannerAlt.slice(0, 160) : "",
     popupEnabled: r.popupEnabled === true,
@@ -58,4 +60,24 @@ export function namesFor(settings: CheckoutAppearance): string[] {
 }
 export function activityMessage(template: string, name: string, product: string) {
   return template.split("{nome}").join(name).split("{produto}").join(product);
+}
+/** CSS variables for a seller-chosen colour ("custom" theme); empty for preset themes. */
+export function appearanceStyle(a: CheckoutAppearance): Record<string, string> {
+  if (a.theme !== "custom") return {};
+  const n = parseInt(a.color.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => v / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = 0;
+  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = Math.round(((h * 60) + 360) % 360);
+  const l = (max + min) / 2, sat = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  const S = Math.round(sat * 100), L = Math.round(l * 100);
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const fg = lum > 0.6 ? "0 0% 10%" : "0 0% 100%";
+  const tint = Math.min(S, 25);
+  return {
+    "--primary": `${h} ${S}% ${L}%`, "--primary-foreground": fg, "--ring": `${h} ${S}% ${L}%`,
+    "--background": `${h} ${tint}% 98%`, "--muted": `${h} ${tint}% 95%`, "--card": "0 0% 100%",
+    "--foreground": `${h} 30% 12%`, "--border": `${h} ${Math.min(S, 18)}% 88%`, "--input": `${h} ${Math.min(S, 18)}% 88%`,
+  };
 }
