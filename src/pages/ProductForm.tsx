@@ -7,13 +7,14 @@ import DeliveryTypeSelector, { type DeliveryType } from "@/components/product/De
 import CheckoutAppearanceEditor from "@/components/product/CheckoutAppearanceEditor";
 import { defaultAppearance, normalizeAppearance } from "@/lib/checkoutAppearance";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { formatMZN, formatCurrency } from "@/lib/currency";
-import { ArrowLeft, Save, Copy, ShoppingBag, DollarSign, TrendingUp, Upload, X, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Save, Copy, ShoppingBag, DollarSign, TrendingUp, Upload, X, Plus, Trash2, Palette, Package } from "lucide-react";
 import { motion } from "framer-motion";
 import mpesaLogo from "@/assets/mpesa.svg";
 import emolaLogo from "@/assets/emola.svg";
@@ -93,6 +94,7 @@ const ProductForm = () => {
   const [productSales, setProductSales] = useState<any[]>([]);
   const [checkoutAppearance, setCheckoutAppearance] = useState(defaultAppearance);
   const [uploadingBanner, setUploadingBanner] = useState(false);
+  const [editorTab, setEditorTab] = useState("product");
 
   useEffect(() => {
     if (isEditing || !draftKey || draftReadyRef.current) return;
@@ -478,13 +480,13 @@ const ProductForm = () => {
   return (
     <DashboardLayout>
       <div className="mb-6">
-        <button
+        <Button type="button" variant="ghost"
           onClick={() => (isEditing ? navigate("/produtos") : setStep("type"))}
-          className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4"
+          className="mb-4 -ml-3 gap-2 text-muted-foreground"
         >
           <ArrowLeft className="h-4 w-4" /> {isEditing ? "Voltar" : "Alterar tipo"}
-        </button>
-        <h1 className="text-lg font-semibold">
+        </Button>
+        <h1 className="text-2xl font-semibold">
           {isEditing ? "Editar produto" : "Novo produto"}
           <span className="ml-2 text-xs font-normal text-muted-foreground px-2 py-0.5 rounded-full bg-muted">
             {deliveryType === "file"
@@ -496,7 +498,13 @@ const ProductForm = () => {
         </h1>
       </div>
 
-      {isEditing && productSales.length > 0 && (
+      <Tabs value={editorTab} onValueChange={setEditorTab} className="max-w-5xl">
+        <TabsList aria-label="Edição do produto" className="mb-6 grid h-auto w-full grid-cols-2 gap-1 rounded-lg border border-border bg-muted/60 p-1.5 sm:w-fit">
+          <TabsTrigger value="product" className="min-h-12 gap-2 whitespace-normal rounded-md px-3 text-xs data-[state=active]:text-primary sm:px-6 sm:text-sm"><Package className="h-4 w-4 shrink-0" />Editar produto</TabsTrigger>
+          <TabsTrigger value="appearance" className="min-h-12 gap-2 whitespace-normal rounded-md px-3 text-xs data-[state=active]:text-primary sm:px-6 sm:text-sm"><Palette className="h-4 w-4 shrink-0" />Aparência do checkout</TabsTrigger>
+        </TabsList>
+
+      {editorTab === "product" && isEditing && productSales.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
           {[
             { label: "Vendas", value: productStats.vendas.toString(), icon: ShoppingBag },
@@ -520,7 +528,16 @@ const ProductForm = () => {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="max-w-lg space-y-4">
+      <form onSubmit={handleSubmit} onInvalidCapture={(event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLElement)) return;
+        const panel = target.closest("[data-editor-panel]")?.getAttribute("data-editor-panel");
+        if (panel && panel !== editorTab) {
+          setEditorTab(panel);
+          requestAnimationFrame(() => target.focus());
+        }
+      }} className="space-y-6">
+        <TabsContent value="product" forceMount hidden={editorTab !== "product"} data-editor-panel="product" className="mt-0 max-w-lg space-y-4">
         <div className="space-y-2">
           <Label htmlFor="nome">Nome do produto</Label>
           <Input
@@ -910,9 +927,13 @@ const ProductForm = () => {
           </div>
         </div>
 
-        {user && <CheckoutAppearanceEditor value={checkoutAppearance} onChange={setCheckoutAppearance} userId={user.id} productName={nome} price={formatCurrency(Number(preco) || 0, currency)} onUploadingChange={setUploadingBanner} />}
+        </TabsContent>
+        <TabsContent value="appearance" forceMount hidden={editorTab !== "appearance"} data-editor-panel="appearance" className="mt-0">
+          {user && <CheckoutAppearanceEditor value={checkoutAppearance} onChange={setCheckoutAppearance} userId={user.id} productName={nome} price={formatCurrency(Number(preco) || 0, currency)} onUploadingChange={setUploadingBanner} />}
+        </TabsContent>
 
-        <Button type="submit" disabled={loading || uploadingBanner}>
+        <div className="flex justify-end border-t border-border pt-5">
+        <Button type="submit" className="h-11 w-full gap-2 sm:w-auto sm:px-7" disabled={loading || uploadingBanner}>
           {loading ? (
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
           ) : (
@@ -921,7 +942,9 @@ const ProductForm = () => {
             </>
           )}
         </Button>
+        </div>
       </form>
+      </Tabs>
 
       {isEditing && (
         <div className="mt-8 rounded-xl border border-border/50 bg-card p-6">
