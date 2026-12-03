@@ -21,7 +21,7 @@ export default function CheckoutPreview({ theme, bannerUrl, bannerAlt, name, des
 }) {
   const isAOA = currency === "AOA";
   const all: Method[] = isAOA ? ["mcx", "ref"] : ["mpesa", "emola"];
-  const expanded = paymentMethods.flatMap(m => (m === "zenofy" ? ["mpesa", "emola"] : [m]));
+  const expanded = (paymentMethods ?? []).flatMap(m => (m === "zenofy" ? ["mpesa", "emola"] : [m]));
   const filtered = all.filter(m => expanded.includes(m));
   const methods = filtered.length ? filtered : all;
   const [method, setMethod] = useState<Method>(methods[0]);
