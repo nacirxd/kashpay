@@ -8,6 +8,14 @@ export const checkoutNames = {
     male: "Sipho, Thabo, Themba, Sibusiso, Bongani, Mandla, Jabulani, Dumisani, Mlungisi, Sandile, Sizwe, Siyabonga, Nkosi, Nkosinathi, Nhlanhla, Thulani, Vusi, Vuyani, Xolani, Zolani, Bhekizizwe, Bheki, Musa, Muzi, Mzwandile, Sifiso, Sfiso, Simphiwe, Lindani, Luyanda, Lwazi, Khaya, Khulekani, Mthokozisi, Mpho, Kabelo, Kagiso, Karabo, Katlego, Kgotso, Lebohang, Lehlohonolo, Lesego, Lucky, Masego, Neo, Ofentse, Oupa, Phenyo, Pule, Sello, Tebogo, Tshepo, Tumelo, Tshepho, Andile, Ayanda, Anele, Wandile, Senzo, Menzi, Nathi, Vuyo, Zwelakhe".split(", "),
   },
 };
+export const checkoutProvinces = {
+  mz: ["Cabo Delgado", "Gaza", "Inhambane", "Manica", "Maputo", "Nampula", "Niassa", "Sofala", "Tete", "Zambézia"],
+  za: ["Eastern Cape", "Free State", "Gauteng", "KwaZulu-Natal", "Limpopo", "Mpumalanga", "North West", "Northern Cape", "Western Cape"],
+};
+export function provinceFor(country: "mz" | "za", index: number): string {
+  const provinces = checkoutProvinces[country];
+  return provinces[((Math.floor(index) % provinces.length) + provinces.length) % provinces.length];
+}
 export type CheckoutAppearance = {
   theme: "original" | "emerald" | "ruby" | "ocean";
   banner: string;

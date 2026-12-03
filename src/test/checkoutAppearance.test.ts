@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { checkoutNames, normalizeAppearance, defaultAppearance, namesFor, activityMessage } from "@/lib/checkoutAppearance";
+import { checkoutNames, checkoutProvinces, provinceFor, normalizeAppearance, defaultAppearance, namesFor, activityMessage } from "@/lib/checkoutAppearance";
 describe("checkout presentation settings", () => {
+  it("cycles through Mozambican provinces without using the country as the location", () => {
+    const locations = Array.from({ length: 10 }, (_, i) => provinceFor("mz", i));
+    expect(locations).toEqual(["Cabo Delgado", "Gaza", "Inhambane", "Manica", "Maputo", "Nampula", "Niassa", "Sofala", "Tete", "Zambézia"]);
+    expect(provinceFor("mz", 10)).toBe("Cabo Delgado");
+  });
+  it("uses only South African provinces when that country is selected", () => {
+    expect(Array.from({ length: 9 }, (_, i) => provinceFor("za", i))).toEqual(["Eastern Cape", "Free State", "Gauteng", "KwaZulu-Natal", "Limpopo", "Mpumalanga", "North West", "Northern Cape", "Western Cape"]);
+    expect(provinceFor("za", 9)).toBe(checkoutProvinces.za[0]);
+  });
   it("includes over 50 distinct Mozambican female names", () => expect(new Set(checkoutNames.mz.female).size).toBeGreaterThan(50));
   it("includes over 50 distinct Mozambican male names", () => expect(new Set(checkoutNames.mz.male).size).toBeGreaterThan(50));
   it("selects South African names independently", () => expect(namesFor({ ...defaultAppearance, country: "za", gender: "female" })).toEqual(checkoutNames.za.female));
