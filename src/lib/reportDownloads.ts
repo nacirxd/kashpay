@@ -1,11 +1,8 @@
 import { reportMoney, reportStats, paymentName, saleCurrency, STATUS_NAMES, type ReportSale } from "@/lib/reportAnalytics";
 import { formatDateTimeMZ } from "@/lib/timezone";
+import { csvCell } from "@/lib/csvCell";
 
-export function reportCsvCell(value: unknown) {
-  let text = String(value ?? "");
-  if (/^[\s]*[=+\-@\t\r\n]/.test(text)) text = `'${text}`;
-  return `"${text.replace(/"/g, '""')}"`;
-}
+export const reportCsvCell = csvCell;
 export function buildReportCSV(sales: ReportSale[], period: string, currency: string) {
   const stats = reportStats(sales);
   const rows: unknown[][] = [

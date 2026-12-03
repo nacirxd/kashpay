@@ -1,5 +1,10 @@
 # Selected security fixes
 
+## Professional Sales redesign
+- [x] Refine the Sales layout, filters, exact status groups and paginated table while preserving sale details and print export.
+- [x] Make CSV export match all filtered rows, include currencies and use shared safe cell serialization with delayed download URL cleanup.
+- [x] Seventeen focused tests pass. Signed-in CSV downloads confirmed ten approved sales totaling 150.00 MZN and nine October sales; search, invalid dates, details, 1950/1280/768/393/320 px and dark mode checked. No checkout/payment changes; physical iOS sharing and more-than-1000-row account reads not exercised.
+
 ## Notification center
 - [x] Replace the top-bar activation control with a notification bell for approved sales and administrator updates.
 - [x] Move sales push activation into Settings and preserve app installation and foreground sale audio.

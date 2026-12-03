@@ -1,0 +1,16 @@
+.kp-sales { width: 100%; max-width: 1440px; min-width: 0; overflow: hidden; margin-inline: auto; }
+.kp-sales .sales-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-block: 30px; }
+.kp-sales .sales-summary-item { min-width: 0; padding-right: 20px; border-right: 1px solid hsl(var(--border)); }
+.kp-sales .sales-summary-item:last-child { border: 0; }
+.kp-sales .sales-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding-block: 20px; border-top: 1px solid hsl(var(--border)); }
+.kp-sales .sales-tabs { display: flex; overflow-x: auto; gap: 20px; border-bottom: 1px solid hsl(var(--border)); }
+.kp-sales .sales-tab { border-radius: 0; background: transparent; color: hsl(var(--muted-foreground)); padding: 0; height: 48px; gap: 8px; border-bottom: 2px solid transparent; flex-shrink: 0; }
+.kp-sales .sales-tab[aria-pressed="true"] { color: hsl(var(--primary)); border-color: hsl(var(--primary)); }
+.kp-sales .sales-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding-block: 0 22px; }
+.kp-sales .sales-table { position: relative; width: 100%; min-width: 850px; border-collapse: collapse; }
+.kp-sales .sales-table th { font-size: 11px; font-weight: 500; color: hsl(var(--muted-foreground)); background: hsl(var(--muted) / .6); text-align: left; padding: 14px 18px; white-space: nowrap; }
+.kp-sales .sales-table td { border-bottom: 1px solid hsl(var(--border)); padding: 16px 18px; font-size: 13px; }
+.kp-sales .sales-table tbody tr:last-child td { border: 0; }
+.kp-sales .sales-table tbody tr:hover { background: hsl(var(--muted) / .5); }
+@media(max-width: 900px) { .kp-sales .sales-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } .kp-sales .sales-summary-item:nth-child(2) { border: 0; } .kp-sales .sales-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media(max-width: 480px) { .kp-sales .sales-summary { gap: 24px 12px; } .kp-sales .sales-summary-item { padding-right: 8px; } .kp-sales .sales-filters { grid-template-columns: minmax(0, 1fr); } .kp-sales .sales-tabs { gap: 18px; } }

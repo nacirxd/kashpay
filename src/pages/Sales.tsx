@@ -1,210 +1,120 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { formatCurrency } from "@/lib/currency";
 import { exportCSV, exportPDF } from "@/lib/exportReports";
-import { motion } from "framer-motion";
-import { ShoppingCart, Download, FileText, Eye, X, Phone, Mail, User, CreditCard, Calendar, Package, Hash, Search } from "lucide-react";
+import { ShoppingCart, Download, FileText, Eye, Phone, Mail, User, CreditCard, Calendar, Package, Hash, Search, SlidersHorizontal, RefreshCw, ChevronLeft, ChevronRight, CheckCircle2, Clock, DollarSign, Loader2, X } from "lucide-react";
 import { formatDateMZ, formatDateTimeMZ } from "@/lib/timezone";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { REPORT_RANGES, reportWindow, reportStats, saleCurrency, paymentName, type ReportRange } from "@/lib/reportAnalytics";
+import { DEFAULT_SALES_FILTERS, filterSales, type SellerSale, type SalesFilters } from "@/lib/salesFilters";
+import { toast } from "sonner";
+import "@/components/dashboard/sales.css";
+
+const statusLabels: Record<string, string> = { approved: "Aprovada", pending: "Pendente", refunded: "Reembolsada", chargeback: "Chargeback", failed: "Falhou", rejected: "Rejeitada", cancelled: "Cancelada", canceled: "Cancelada", expired: "Expirada", error: "Erro" };
+const statusColors: Record<string, string> = { approved: "bg-accent text-accent-foreground", pending: "bg-warning/10 text-warning", refunded: "bg-chart-2/10 text-chart-2", chargeback: "bg-destructive/10 text-destructive" };
+const PAGE_SIZE = 20;
 
 const Sales = () => {
   const { user } = useAuth();
-  const [sales, setSales] = useState<any[]>([]);
+  const [sales, setSales] = useState<SellerSale[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<"all" | "approved" | "pending">("all");
-  const [selectedSale, setSelectedSale] = useState<any>(null);
-  const [search, setSearch] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [filters, setFilters] = useState<SalesFilters>({ ...DEFAULT_SALES_FILTERS });
+  const [showFilters, setShowFilters] = useState(false);
+  const [selectedSale, setSelectedSale] = useState<SellerSale | null>(null);
+  const [page, setPage] = useState(1);
+  const [now, setNow] = useState(Date.now());
 
-  useEffect(() => {
+  const load = useCallback(async () => {
     if (!user) return;
-    supabase
-      .from("sales")
-      .select("*, products!sales_product_id_fkey(nome, currency)")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .then(({ data }) => {
-        setSales(data || []);
-        setLoading(false);
-      });
+    setRefreshing(true);
+    try {
+      const rows: SellerSale[] = [];
+      for (let offset = 0; ; offset += 1000) {
+        const { data, error } = await supabase.from("sales").select("*, products!sales_product_id_fkey(nome, currency)").eq("user_id", user.id).order("created_at", { ascending: false }).order("id", { ascending: false }).range(offset, offset + 999);
+        if (error) throw error;
+        rows.push(...(data || []));
+        if (!data || data.length < 1000) break;
+      }
+      setSales(rows); setNow(Date.now()); setLoadError(false);
+    } catch { setLoadError(true); toast.error("Não foi possível carregar as vendas. Tente novamente."); }
+    finally { setLoading(false); setRefreshing(false); }
   }, [user]);
-
-  const byStatus = filter === "all" ? sales : filter === "approved" ? sales.filter((s) => s.status === "approved") : sales.filter((s) => s.status !== "approved");
-
-  const filtered = useMemo(() => {
-    if (!search.trim()) return byStatus;
-    const q = search.toLowerCase().trim();
-    return byStatus.filter((s) =>
-      (s.buyer_name || "").toLowerCase().includes(q) ||
-      (s.buyer_email || "").toLowerCase().includes(q) ||
-      (s.buyer_whatsapp || "").toLowerCase().includes(q)
-    );
-  }, [byStatus, search]);
-
-  const stats = useMemo(() => {
-    const approved = filtered.filter((s) => s.status === "approved");
-    const receita = approved.reduce((acc, s) => acc + Number(s.valor), 0);
-    const vendas = approved.length;
-    const ticket = vendas > 0 ? receita / vendas : 0;
-    const conversao = filtered.length > 0 ? (vendas / filtered.length) * 100 : 0;
-    const abandono = filtered.length > 0 ? ((filtered.length - vendas) / filtered.length) * 100 : 0;
-    return { receita, vendas, ticket, conversao, abandono };
-  }, [filtered]);
-
-  const statusLabels: Record<string, string> = {
-    approved: "Aprovado",
-    pending: "Pendente",
-    refunded: "Reembolsado",
-    chargeback: "Chargeback",
-  };
-
-  const statusColors: Record<string, string> = {
-    approved: "bg-primary/10 text-primary",
-    pending: "bg-yellow-500/10 text-yellow-600",
-    refunded: "bg-orange-500/10 text-orange-500",
-    chargeback: "bg-destructive/10 text-destructive",
-  };
-
-  const counts = {
-    all: sales.length,
-    approved: sales.filter((s) => s.status === "approved").length,
-    pending: sales.filter((s) => s.status !== "approved").length,
-  };
-
-  const methodLabels: Record<string, string> = {
-    mpesa: "M-Pesa",
-    emola: "e-Mola",
-  };
+  useEffect(() => { load(); }, [load]);
+  const updateFilter = <K extends keyof SalesFilters>(key: K, value: SalesFilters[K]) => { setFilters(previous => ({ ...previous, [key]: value })); setPage(1); };
+  const window = useMemo(() => reportWindow(filters.range, now, filters.from, filters.to), [filters.range, filters.from, filters.to, now]);
+  const base = useMemo(() => filterSales(sales, { ...filters, status: "all" }, now), [sales, filters, now]);
+  const filtered = useMemo(() => filterSales(sales, filters, now), [sales, filters, now]);
+  const stats = useMemo(() => reportStats(filtered), [filtered]);
+  const currencies = useMemo(() => [...new Set(filtered.map(saleCurrency))].sort(), [filtered]);
+  const revenue = currencies.length ? currencies.map(currency => ({ currency, amount: filtered.filter(sale => sale.status === "approved" && saleCurrency(sale) === currency).reduce((sum, sale) => sum + Number(sale.valor), 0) })) : [{ currency: filters.currency === "all" ? "MZN" : filters.currency, amount: 0 }];
+  const products = useMemo(() => [...new Map(sales.filter(sale => sale.product_id).map(sale => [sale.product_id, { id: sale.product_id || "", name: sale.products?.nome || "Produto" }])).values()], [sales]);
+  const methods = useMemo(() => [...new Map(sales.map(sale => [sale.payment_method || sale.gateway || "unknown", paymentName(sale)])).entries()], [sales]);
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pages);
+  const displayed = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const hasFilters = Object.entries(filters).some(([key, value]) => value !== DEFAULT_SALES_FILTERS[key as keyof SalesFilters]);
+  const reset = () => { setFilters({ ...DEFAULT_SALES_FILTERS }); setPage(1); };
 
   return (
     <DashboardLayout>
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
-        <h1 className="text-lg font-semibold">Vendas</h1>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => exportCSV(filtered, "vendas")}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
-            title="Exportar CSV"
-          >
-            <Download className="h-3.5 w-3.5" />
-            CSV
-          </button>
-          <button
-            onClick={() => exportPDF(filtered, stats, "Todas as vendas")}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
-            title="Imprimir/PDF"
-          >
-            <FileText className="h-3.5 w-3.5" />
-            PDF
-          </button>
-        </div>
-      </div>
-
-      {loading ? (
-        <div className="flex justify-center py-20">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {/* Filter tabs + Search */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div className="flex gap-1 rounded-lg bg-muted/50 p-1 max-w-full overflow-x-auto">
-              {([
-                { key: "all", label: "Todas" },
-                { key: "approved", label: "Aprovadas" },
-                { key: "pending", label: "Pendentes" },
-              ] as const).map((tab) => (
-                <button
-                  key={tab.key}
-                  onClick={() => setFilter(tab.key)}
-                  className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                    filter === tab.key
-                      ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {tab.label}
-                  <span className="ml-1.5 text-xs opacity-60">({counts[tab.key]})</span>
-                </button>
-              ))}
-            </div>
-
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Pesquisar nome, email, WhatsApp..."
-                className="pl-9 h-9 text-sm"
-              />
-            </div>
+      <div className="kp-sales">
+        <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+          <div><p className="mb-2 text-xs font-semibold uppercase text-primary">Seu negócio</p><h1 className="text-3xl font-semibold">Vendas</h1><p className="mt-2 text-sm text-muted-foreground">Cada venda, todos os detalhes.</p></div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" size="icon" title="Atualizar vendas" aria-label="Atualizar vendas" onClick={load} disabled={refreshing}><RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /></Button>
+            <Button variant="outline" title="Imprimir / salvar PDF" disabled={loading || !filtered.length || currencies.length > 1} onClick={() => exportPDF(filtered, { receita: stats.revenue, vendas: stats.approved, ticket: stats.ticket, conversao: stats.approvalRate, abandono: 100 - stats.approvalRate }, window.label)} className="gap-2"><FileText className="h-4 w-4" />PDF</Button>
+            <Button disabled={loading || !filtered.length || !window.valid} onClick={() => { exportCSV(filtered, "filtradas").catch(() => toast.error("Não foi possível baixar o CSV.")); }} className="gap-2"><Download className="h-4 w-4" />Baixar CSV</Button>
           </div>
-
-          <motion.div
-            className="rounded-xl border border-border/50 bg-card shadow-soft"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border/50">
-                    <th className="px-6 py-3 text-left font-medium text-muted-foreground">Cliente</th>
-                    <th className="px-6 py-3 text-left font-medium text-muted-foreground">WhatsApp</th>
-                    <th className="px-6 py-3 text-left font-medium text-muted-foreground">Produto</th>
-                    <th className="px-6 py-3 text-left font-medium text-muted-foreground">Valor</th>
-                    <th className="px-6 py-3 text-left font-medium text-muted-foreground">Status</th>
-                    <th className="px-6 py-3 text-left font-medium text-muted-foreground">Data</th>
-                    <th className="px-6 py-3 text-center font-medium text-muted-foreground">Detalhes</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/50">
-                  {filtered.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="px-6 py-12 text-center">
-                        <ShoppingCart className="h-8 w-8 mx-auto mb-2 text-muted-foreground/50" />
-                        <p className="text-muted-foreground">Nenhuma venda encontrada.</p>
-                      </td>
-                    </tr>
-                  ) : (
-                    filtered.map((s) => (
-                      <tr key={s.id} className="hover:bg-muted/30 transition-colors">
-                        <td className="px-6 py-3 font-medium">{s.buyer_name || "-"}</td>
-                        <td className="px-6 py-3 text-muted-foreground">{s.buyer_whatsapp || "-"}</td>
-                        <td className="px-6 py-3">{(s.products as any)?.nome || "-"}</td>
-                        <td className="px-6 py-3 font-medium">{formatCurrency(Number(s.valor), (s.products as any)?.currency)}</td>
-                        <td className="px-6 py-3">
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[s.status] || ""}`}>
-                            {statusLabels[s.status] || s.status}
-                          </span>
-                        </td>
-                        <td className="px-6 py-3 text-muted-foreground">
-                          {formatDateMZ(s.created_at)}
-                        </td>
-                        <td className="px-6 py-3 text-center">
-                          <button
-                            onClick={() => setSelectedSale(s)}
-                            className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
-                            title="Ver detalhes"
-                          >
-                            <Eye className="h-4 w-4" />
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </motion.div>
+        </header>
+        <section className="sales-summary" aria-label="Resumo das vendas filtradas">
+          {[
+            { label: "Receita aprovada", icon: DollarSign, value: <>{revenue.map(total => <span key={total.currency} className="block">{formatCurrency(total.amount, total.currency)}</span>)}</>, foot: "Somente vendas aprovadas", color: "text-primary" },
+            { label: "Transações", icon: ShoppingCart, value: filtered.length.toLocaleString("pt-BR"), foot: "No período selecionado", color: "text-chart-2" },
+            { label: "Vendas aprovadas", icon: CheckCircle2, value: stats.approved.toLocaleString("pt-BR"), foot: `${stats.approvalRate.toFixed(1)}% de aprovação`, color: "text-primary" },
+            { label: "Pendentes", icon: Clock, value: stats.pending.toLocaleString("pt-BR"), foot: "Aguardando pagamento", color: "text-warning" },
+          ].map(metric => <div key={metric.label} className="sales-summary-item"><p className="flex items-center gap-2 text-xs text-muted-foreground"><metric.icon className={`h-4 w-4 ${metric.color}`} />{metric.label}</p><div className="mt-3 break-words text-xl font-semibold sm:text-2xl">{loading ? "—" : metric.value}</div><p className="mt-2 text-xs text-muted-foreground">{metric.foot}</p></div>)}
+        </section>
+        <div className="sales-toolbar">
+          <div className="relative min-w-0 flex-1 basis-64"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input aria-label="Pesquisar vendas" placeholder="Buscar cliente, produto ou ID…" value={filters.query} onChange={e => updateFilter("query", e.target.value)} className="h-10 bg-card pl-10 pr-9" />{filters.query && <Button variant="ghost" size="icon" aria-label="Limpar pesquisa" className="absolute right-0 top-0" onClick={() => updateFilter("query", "")}><X className="h-4 w-4" /></Button>}</div>
+          <Select value={filters.range} onValueChange={value => updateFilter("range", value as ReportRange)}><SelectTrigger aria-label="Período das vendas" className="h-10 w-full bg-card sm:w-48"><Calendar className="mr-2 h-4 w-4 text-muted-foreground" /><SelectValue /></SelectTrigger><SelectContent>{REPORT_RANGES.map(range => <SelectItem key={range.key} value={range.key}>{range.label}</SelectItem>)}</SelectContent></Select>
+          <Button variant={showFilters ? "secondary" : "outline"} aria-expanded={showFilters} aria-controls="sales-advanced-filters" onClick={() => setShowFilters(value => !value)} className="gap-2"><SlidersHorizontal className="h-4 w-4" />Filtros</Button>
+          {hasFilters && <Button variant="ghost" size="sm" onClick={reset} className="gap-2 text-muted-foreground"><X className="h-3 w-3" />Limpar filtros</Button>}
         </div>
-      )}
+        {filters.range === "custom" && <div className="mb-5 flex flex-wrap gap-4"><div className="space-y-2"><Label htmlFor="sales-from">Data inicial</Label><Input id="sales-from" type="date" value={filters.from} onChange={e => updateFilter("from", e.target.value)} /></div><div className="space-y-2"><Label htmlFor="sales-to">Data final</Label><Input id="sales-to" type="date" value={filters.to} onChange={e => updateFilter("to", e.target.value)} /></div>{!window.valid && <p role="alert" className="w-full text-sm text-destructive">Selecione uma data final igual ou posterior à inicial.</p>}</div>}
+        {showFilters && <div id="sales-advanced-filters" className="sales-filters">
+          <div className="space-y-2"><Label>Produto</Label><Select value={filters.product} onValueChange={value => updateFilter("product", value)}><SelectTrigger aria-label="Filtrar produto"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os produtos</SelectItem>{products.map(product => <SelectItem key={product.id} value={product.id}>{product.name}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-2"><Label>Pagamento</Label><Select value={filters.method} onValueChange={value => updateFilter("method", value)}><SelectTrigger aria-label="Filtrar pagamento"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os métodos</SelectItem>{methods.map(([key, name]) => <SelectItem key={key} value={key}>{name}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-2"><Label>Moeda</Label><Select value={filters.currency} onValueChange={value => updateFilter("currency", value)}><SelectTrigger aria-label="Filtrar moeda"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todas as moedas</SelectItem><SelectItem value="MZN">Metical · MZN</SelectItem><SelectItem value="AOA">Kwanza · AOA</SelectItem></SelectContent></Select></div>
+          <div className="space-y-2"><Label>Estado</Label><Select value={filters.status} onValueChange={value => updateFilter("status", value)}><SelectTrigger aria-label="Filtrar estado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Todos os estados</SelectItem>{[...new Set(["approved", "pending", "refunded", "chargeback", ...sales.map(sale => sale.status)])].map(status => <SelectItem key={status} value={status}>{statusLabels[status] || status}</SelectItem>)}</SelectContent></Select></div>
+        </div>}
+        <div className="sales-tabs" role="group" aria-label="Estado das vendas">{[{ id: "all", label: "Todas" }, { id: "approved", label: "Aprovadas" }, { id: "pending", label: "Pendentes" }, { id: "refunded", label: "Reembolsadas" }].map(tab => <Button key={tab.id} variant="ghost" aria-pressed={filters.status === tab.id} className="sales-tab" onClick={() => updateFilter("status", tab.id)}>{tab.label}<span className="text-xs text-muted-foreground">{base.filter(sale => tab.id === "all" || sale.status === tab.id).length}</span></Button>)}</div>
+        <div className="flex flex-wrap items-center justify-between gap-2 py-4"><p className="text-xs text-muted-foreground">{filtered.length} {filtered.length === 1 ? "venda encontrada" : "vendas encontradas"}</p><p className="text-xs text-muted-foreground">{window.label}</p></div>
+        {loading ? <div className="flex justify-center py-20"><Loader2 aria-label="Carregando vendas" className="h-7 w-7 animate-spin text-primary" /></div> : loadError ? <div className="py-14 text-center"><p className="text-sm text-muted-foreground">Não foi possível atualizar as vendas.</p><Button variant="outline" className="mt-4" onClick={load}>Tentar novamente</Button></div> : <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <div className="overflow-x-auto"><table className="sales-table"><thead><tr><th>Cliente</th><th>Produto</th><th>Pagamento</th><th>Valor</th><th>Estado</th><th>Data</th><th><span className="sr-only">Detalhes</span></th></tr></thead><tbody>
+            {!displayed.length ? <tr><td colSpan={7}><div className="py-12 text-center"><ShoppingCart className="mx-auto mb-4 h-8 w-8 text-muted-foreground/50" /><p className="font-medium">Nenhuma venda encontrada</p><p className="mt-2 text-sm text-muted-foreground">{hasFilters ? "Nenhuma venda corresponde aos filtros selecionados." : "Suas vendas aparecerão aqui."}</p>{hasFilters && <Button variant="ghost" className="mt-3 text-primary" onClick={reset}>Limpar filtros</Button>}</div></td></tr> : displayed.map(sale => <tr key={sale.id}>
+              <td><div className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">{(sale.buyer_name || "C").slice(0, 2).toUpperCase()}</span><div className="min-w-0 max-w-56"><p className="truncate font-medium">{sale.buyer_name || "Cliente"}</p><p className="mt-1 truncate text-xs text-muted-foreground">{sale.buyer_email || sale.buyer_whatsapp || "—"}</p></div></div></td>
+              <td><p className="max-w-52 truncate font-medium">{sale.products?.nome || "Produto"}</p><p className="mt-1 font-mono text-[10px] text-muted-foreground">#{sale.id.slice(0, 8)}</p></td>
+              <td className="whitespace-nowrap text-muted-foreground">{paymentName(sale)}</td><td className="whitespace-nowrap font-semibold">{formatCurrency(Number(sale.valor), saleCurrency(sale))}</td>
+              <td><span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium ${statusColors[sale.status] || "bg-muted text-muted-foreground"}`}><span className="h-1.5 w-1.5 rounded-full bg-current" />{statusLabels[sale.status] || sale.status}</span></td>
+              <td className="whitespace-nowrap text-muted-foreground">{formatDateMZ(sale.created_at)}<p className="mt-1 text-[10px]">{new Date(sale.created_at).toLocaleTimeString("pt-BR", { timeZone: "Africa/Maputo", hour: "2-digit", minute: "2-digit" })}</p></td>
+              <td><Button variant="ghost" size="icon" title="Ver detalhes" aria-label={`Ver detalhes da venda ${sale.id.slice(0, 8)}`} onClick={() => setSelectedSale(sale)}><Eye className="h-4 w-4" /></Button></td>
+            </tr>)}
+          </tbody></table></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3"><p className="text-xs text-muted-foreground">{filtered.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0}–{Math.min(currentPage * PAGE_SIZE, filtered.length)} de {filtered.length}</p><div className="flex items-center gap-2"><Button variant="outline" size="icon" aria-label="Página anterior" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}><ChevronLeft className="h-4 w-4" /></Button><span className="text-xs text-muted-foreground">{currentPage} / {pages}</span><Button variant="outline" size="icon" aria-label="Próxima página" disabled={currentPage >= pages} onClick={() => setPage(currentPage + 1)}><ChevronRight className="h-4 w-4" /></Button></div></div>
+        </div>}
+      </div>
 
       {/* Detail Sheet */}
       <Sheet open={!!selectedSale} onOpenChange={(open) => !open && setSelectedSale(null)}>
-        <SheetContent className="overflow-y-auto">
+        <SheetContent className="fintech-theme overflow-y-auto border-border bg-card text-foreground">
           <SheetHeader>
             <SheetTitle>Detalhes da venda</SheetTitle>
           </SheetHeader>
@@ -236,7 +146,7 @@ const Sales = () => {
               {/* Payment info */}
               <div className="rounded-lg border border-border/50 bg-muted/30 p-4 space-y-3">
                 <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Pagamento</h3>
-                <DetailRow icon={CreditCard} label="Método" value={methodLabels[selectedSale.payment_method] || selectedSale.payment_method} />
+                <DetailRow icon={CreditCard} label="Método" value={paymentName(selectedSale)} />
                 <DetailRow icon={Phone} label="Nº pagamento" value={selectedSale.payment_phone} />
               </div>
 

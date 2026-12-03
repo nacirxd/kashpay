@@ -1,5 +1,7 @@
 import { formatMZN } from "@/lib/currency";
 import { formatDateTimeMZ } from "@/lib/timezone";
+import { csvCell } from "@/lib/csvCell";
+import { deliverReport } from "@/lib/reportDownloads";
 
 interface Sale {
   id: string;
@@ -8,21 +10,16 @@ interface Sale {
   status: string;
   buyer_name?: string | null;
   buyer_email?: string | null;
+  buyer_whatsapp?: string | null;
+  payment_method?: string | null;
   utm_source?: string | null;
   utm_campaign?: string | null;
-  products?: { nome: string } | null;
-}
-
-// Neutraliza fórmulas de folha de cálculo e escapa aspas
-function csvCell(v: unknown): string {
-  let t = String(v ?? "");
-  if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
-  return `"${t.replace(/"/g, '""')}"`;
+  products?: { nome: string; currency?: string | null } | null;
 }
 
 // Escapa texto antes de o colocar no relatório HTML
 function esc(v: unknown): string {
-  return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+  return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] ?? c));
 }
 
 function statusLabel(s: string) {
@@ -32,24 +29,31 @@ function statusLabel(s: string) {
   return s;
 }
 
-export function exportCSV(sales: Sale[], dateLabel: string) {
-  const header = "Data,Produto,Comprador,Email,Valor,Status,UTM Source,UTM Campaign";
+export function buildSalesCSV(sales: Sale[]) {
+  const header = "ID,Data,Produto,Comprador,Email,WhatsApp,Valor,Moeda,Status,Método,UTM Source,UTM Campaign";
   const rows = sales.map((s) =>
     [
-      formatDateTimeMZ(s.created_at),
+      csvCell(s.id),
+      csvCell(formatDateTimeMZ(s.created_at)),
       csvCell((s.products as any)?.nome || "Produto"),
       csvCell(s.buyer_name || "-"),
       csvCell(s.buyer_email || "-"),
+      csvCell(s.buyer_whatsapp || "-"),
       Number(s.valor).toFixed(2),
+      csvCell(s.products?.currency || "MZN"),
       csvCell(statusLabel(s.status)),
+      csvCell(s.payment_method || "-"),
       csvCell(s.utm_source || "-"),
       csvCell(s.utm_campaign || "-"),
     ].join(",")
   );
 
-  const csv = [header, ...rows].join("\n");
-  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-  downloadBlob(blob, `relatorio-vendas-${dateLabel}.csv`);
+  return "\uFEFF" + [header, ...rows].join("\r\n");
+}
+
+export function exportCSV(sales: Sale[], dateLabel: string) {
+  const blob = new Blob([buildSalesCSV(sales)], { type: "text/csv;charset=utf-8" });
+  return deliverReport(blob, `relatorio-vendas-${dateLabel}.csv`);
 }
 
 export function exportPDF(
@@ -155,11 +159,3 @@ export function exportPDF(
   }
 }
 
-function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
