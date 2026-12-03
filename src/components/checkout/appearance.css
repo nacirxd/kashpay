@@ -16,6 +16,3 @@
 .kp-checkout-appearance:not([data-theme="original"]) {
   --card-foreground: var(--foreground); --muted-foreground: 220 10% 42%;
 }
-.kp-activity-popup { animation: kp-popup-in .25s ease-out; }
-@keyframes kp-popup-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .kp-activity-popup { animation: none; } }

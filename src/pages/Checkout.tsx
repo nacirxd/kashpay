@@ -1,5 +1,4 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
-import CheckoutActivity from "@/components/checkout/CheckoutActivity";
 import { normalizeAppearance } from "@/lib/checkoutAppearance";
 import "@/components/checkout/appearance.css";
 import { useParams } from "react-router-dom";
@@ -775,7 +774,6 @@ const Checkout = () => {
 
   return (
     <div className="kp-checkout-appearance min-h-screen bg-muted/30 text-foreground" data-theme={appearance.theme}>
-      <CheckoutActivity settings={appearance} product={product.nome} paused={paying || refOpen} />
       <div className="bg-destructive text-destructive-foreground text-center py-2.5 text-sm font-bold tracking-wide">
         Oferta expira em <span className="font-mono">{formatTime(countdown)}</span>
       </div>
