@@ -929,7 +929,7 @@ const ProductForm = () => {
 
         </TabsContent>
         <TabsContent value="appearance" forceMount hidden={editorTab !== "appearance"} data-editor-panel="appearance" className="mt-0">
-          {user && <CheckoutAppearanceEditor value={checkoutAppearance} onChange={setCheckoutAppearance} userId={user.id} productName={nome} price={formatCurrency(Number(preco) || 0, currency)} onUploadingChange={setUploadingBanner} />}
+          {user && <CheckoutAppearanceEditor value={checkoutAppearance} onChange={setCheckoutAppearance} userId={user.id} productName={nome} price={formatCurrency(Number(preco) || 0, currency)} onUploadingChange={setUploadingBanner} description={descricao} imageUrl={imagePreview} currency={currency} paymentMethods={paymentMethods} />}
         </TabsContent>
 
         <div className="flex justify-end border-t border-border pt-5">

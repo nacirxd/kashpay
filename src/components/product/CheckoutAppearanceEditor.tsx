@@ -7,11 +7,13 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { type CheckoutAppearance } from "@/lib/checkoutAppearance";
 import "@/components/checkout/appearance.css";
+import CheckoutPreview from "@/components/product/CheckoutPreview";
 
 const themes = [{ key: "original", label: "Original" }, { key: "emerald", label: "Esmeralda" }, { key: "ruby", label: "Rubi" }, { key: "ocean", label: "Oceano" }] as const;
-export default function CheckoutAppearanceEditor({ value, onChange, userId, productName, price, onUploadingChange }: {
+export default function CheckoutAppearanceEditor({ value, onChange, userId, productName, price, onUploadingChange, description, imageUrl, currency, paymentMethods }: {
   value: CheckoutAppearance; onChange: (value: CheckoutAppearance) => void;
   userId: string; productName: string; price: string; onUploadingChange: (uploading: boolean) => void;
+  description: string; imageUrl: string; currency: "MZN" | "AOA"; paymentMethods: string[];
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -45,8 +47,8 @@ export default function CheckoutAppearanceEditor({ value, onChange, userId, prod
     </div>
     </div>
     <div className="space-y-3 border-t border-border pt-5 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:border-t-0 lg:pt-0"><div className="flex items-center justify-between"><h3 className="text-sm font-semibold">Prévia</h3><div className="flex gap-1"><Button type="button" variant={mobile ? "secondary" : "ghost"} size="icon" aria-label="Prévia no celular" onClick={() => setMobile(true)}><Smartphone className="h-4 w-4" /></Button><Button type="button" variant={!mobile ? "secondary" : "ghost"} size="icon" aria-label="Prévia no computador" onClick={() => setMobile(false)}><Monitor className="h-4 w-4" /></Button></div></div>
-      <div className={`kp-checkout-appearance mx-auto space-y-4 rounded-lg border border-border bg-muted p-4 text-foreground ${mobile ? "max-w-sm" : "w-full"}`} data-theme={value.theme}>
-        <div className="overflow-hidden rounded-lg bg-card shadow-soft">{bannerUrl && <img src={bannerUrl} alt={value.bannerAlt || "Banner"} className="h-auto w-full" />}<div className="space-y-3 p-4"><p className="text-xs font-medium text-primary">Compra segura</p><p className="break-words font-semibold">{productName || "Seu produto"}</p><p className="text-lg font-bold text-primary">{price}</p><div className="h-9 rounded-md border border-input bg-background" /><div className="h-9 rounded-md border border-input bg-background" /><div className="rounded-md bg-primary p-2 text-center text-sm font-medium text-primary-foreground">Comprar agora</div></div></div>
+      <div className={`mx-auto max-h-[75vh] overflow-y-auto rounded-lg border border-border ${mobile ? "max-w-sm" : "w-full"}`}>
+        <CheckoutPreview theme={value.theme} bannerUrl={bannerUrl} bannerAlt={value.bannerAlt} name={productName} description={description} imageUrl={imageUrl} price={price} currency={currency} paymentMethods={paymentMethods} />
       </div>
     </div>
   </section>;
