@@ -10,12 +10,13 @@ import metaLogo from "@/assets/integrations/meta.svg.asset.json";
 import gtmLogo from "@/assets/integrations/google-tag-manager.svg.asset.json";
 import utmifyLogo from "@/assets/integrations/utmify.png.asset.json";
 import tsembaLogo from "@/assets/integrations/tsemba.png.asset.json";
+import webhookLogo from "@/assets/integrations/webhook.png.asset.json";
 
 const integrationTypes = [
   { tipo: "meta_ads", label: "Meta Ads", desc: "Pixel por produto (Facebook & Conversion API)", logo: metaLogo.url, path: "/integracoes/meta" },
   { tipo: "gtm", label: "Google Tag Manager", desc: "Tags e eventos centralizados", logo: gtmLogo.url, path: "/integracoes/gtm" },
   { tipo: "utmify", label: "UTMify", desc: "Rastreamento de UTMs e campanhas", logo: utmifyLogo.url, path: "/integracoes/utmify" },
-  { tipo: "webhook", label: "Webhook", desc: "URL por produto para eventos de venda", logo: null, path: "/integracoes/webhook" },
+  { tipo: "webhook", label: "Webhook", desc: "URL por produto para eventos de venda", logo: webhookLogo.url, path: "/integracoes/webhook" },
   { tipo: "tsemba_sms", label: "Tsemba SMS", desc: "SMS automático ao comprador na venda", logo: tsembaLogo.url, path: "/integracoes/tsemba" },
 ];
 
