@@ -1,5 +1,9 @@
 # Selected security fixes
 
+## Settings redesign and theme controls
+- [x] Move appearance selection from the top bar to Settings and refresh profile, appearance and security views without changing account operations.
+- [x] Verify dark/light selection and reload persistence in the signed-in account, password validation without changing credentials, and desktop/tablet/mobile layouts at 1950, 768, 393 and 320 px; two theme tests pass, no runtime or build errors.
+
 ## Premium Relatórios redesign
 - [x] Build real-data reporting metrics, prior-period comparisons and Maputo-timezone period/custom filters.
 - [x] Refresh revenue/payment charts, methods, states, products, traffic sources and filtered transaction history.

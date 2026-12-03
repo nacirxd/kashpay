@@ -6,11 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Save, Lock, Camera } from "lucide-react";
+import { Save, Lock, Camera, UserRound, Palette, ShieldCheck, Sun, Moon, Check, Loader2, Mail, Wallet } from "lucide-react";
+import { useTheme } from "@/hooks/use-theme";
+import "@/components/dashboard/settings.css";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const Settings = () => {
   const { user } = useAuth();
+  const { dark, setDark } = useTheme();
+  const [activeTab, setActiveTab] = useState<"profile" | "appearance" | "security">("profile");
   const [nome, setNome] = useState("");
   const [sobrenome, setSobrenome] = useState("");
   const [email, setEmail] = useState("");
@@ -124,87 +128,100 @@ const Settings = () => {
 
   return (
     <DashboardLayout>
-      <h1 className="text-lg font-semibold mb-6">Configurações</h1>
-
-      <div className="space-y-8 max-w-lg">
-        <div className="rounded-xl border border-border/50 bg-card p-6 shadow-soft space-y-4">
-          <h2 className="text-sm font-semibold">Dados pessoais</h2>
-
-          {/* Avatar */}
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="relative h-20 w-20 rounded-full bg-muted flex items-center justify-center overflow-hidden group ring-2 ring-border/50 hover:ring-primary transition-all"
-              disabled={uploadingAvatar}
-            >
-              {avatarUrl ? (
-                <img src={avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
-              ) : (
-                <span className="text-xl font-bold text-muted-foreground">{initials}</span>
-              )}
-              <div className="absolute inset-0 bg-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                {uploadingAvatar ? (
-                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-background border-t-transparent" />
-                ) : (
-                  <Camera className="h-5 w-5 text-background" />
-                )}
-              </div>
-            </button>
-            <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
-            <div className="text-sm text-muted-foreground">
-              <p className="font-medium text-foreground">Foto de perfil</p>
-              <p>JPG, PNG. Máx 2MB.</p>
-            </div>
+      <div className="kp-settings">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase text-primary">Minha conta</p>
+            <h1 className="text-3xl font-semibold sm:text-4xl">Configurações</h1>
+            <p className="mt-3 text-sm text-muted-foreground">Seu perfil. Seu estilo. Sua KashPay.</p>
           </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label>Nome</Label>
-              <Input value={nome} onChange={(e) => setNome(e.target.value)} />
-            </div>
-            <div className="space-y-2">
-              <Label>Sobrenome</Label>
-              <Input value={sobrenome} onChange={(e) => setSobrenome(e.target.value)} />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label>Email</Label>
-            <Input value={email} disabled className="opacity-60" />
-          </div>
-          <div className="space-y-2">
-            <Label>Telefone</Label>
-            <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="+258 84 000 0000" />
-          </div>
-          <div className="space-y-2">
-            <Label>Moeda das vendas</Label>
-            <Select value={currency} onValueChange={(v) => setCurrency(v as "MZN" | "AOA")}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="MZN">🇲🇿 Metical (MZN) — M-Pesa, e-Mola</SelectItem>
-                <SelectItem value="AOA">🇦🇴 Kwanza (AOA) — Multicaixa Express, Referência</SelectItem>
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">Define a moeda e os métodos de pagamento dos seus produtos.</p>
-          </div>
-          <Button onClick={handleSave} disabled={loading}>
-            {loading ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" /> : <><Save className="mr-2 h-4 w-4" /> Salvar</>}
-          </Button>
+          <div className="hidden h-14 w-14 items-center justify-center rounded-lg border border-border bg-card text-primary sm:flex"><ShieldCheck className="h-6 w-6" /></div>
         </div>
 
-        <div className="rounded-xl border border-border/50 bg-card p-6 shadow-soft space-y-4">
-          <h2 className="text-sm font-semibold">Alterar senha</h2>
-          <div className="space-y-2">
-            <Label>Nova senha</Label>
-            <Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="••••••••" />
-          </div>
-          <div className="space-y-2">
-            <Label>Confirmar senha</Label>
-            <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="••••••••" />
-          </div>
-          <Button onClick={handlePasswordChange} disabled={pwLoading} variant="outline">
-            {pwLoading ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" /> : <><Lock className="mr-2 h-4 w-4" /> Alterar senha</>}
-          </Button>
+        <div className="settings-tabs" role="tablist" aria-label="Configurações da conta">
+          {([
+            { id: "profile", label: "Meu perfil", icon: UserRound },
+            { id: "appearance", label: "Aparência", icon: Palette },
+            { id: "security", label: "Segurança", icon: ShieldCheck },
+          ] as const).map((tab, index) => (
+            <Button key={tab.id} id={`settings-tab-${tab.id}`} role="tab" variant="ghost" aria-selected={activeTab === tab.id} aria-controls={`settings-panel-${tab.id}`} tabIndex={activeTab === tab.id ? 0 : -1} className="settings-tab gap-2" onClick={() => setActiveTab(tab.id)} onKeyDown={(event) => {
+              if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+              event.preventDefault();
+              const ids = ["profile", "appearance", "security"] as const;
+              const next = ids[(index + (event.key === "ArrowRight" ? 1 : 2)) % 3];
+              setActiveTab(next);
+              document.getElementById(`settings-tab-${next}`)?.focus();
+            }}>
+              <tab.icon className="h-4 w-4" />{tab.label}
+            </Button>
+          ))}
+        </div>
+
+        <div role="tabpanel" id={`settings-panel-${activeTab}`} aria-labelledby={`settings-tab-${activeTab}`}>
+          {activeTab === "profile" && (
+            <div className="settings-grid">
+              <form className="settings-form" onSubmit={(event) => { event.preventDefault(); handleSave(); }}>
+                <div className="settings-section-title"><UserRound /><div><h2 className="text-lg font-semibold">Dados pessoais</h2><p className="mt-1 text-sm text-muted-foreground">Informações da sua conta KashPay.</p></div></div>
+                <div className="mb-8 flex items-center gap-4">
+                  <Button type="button" variant="ghost" onClick={() => fileInputRef.current?.click()} aria-label="Alterar foto de perfil" title="Alterar foto de perfil" className="group relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-accent p-0 ring-1 ring-border hover:ring-primary" disabled={uploadingAvatar}>
+                    {avatarUrl ? <img src={avatarUrl} alt="Foto de perfil" className="h-full w-full object-cover" /> : <span className="text-2xl font-semibold text-accent-foreground">{initials}</span>}
+                    <span className="absolute inset-0 flex items-center justify-center bg-foreground/40 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                      {uploadingAvatar ? <Loader2 className="h-5 w-5 animate-spin text-background" /> : <Camera className="h-5 w-5 text-background" />}
+                    </span>
+                  </Button>
+                  <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} />
+                  <div><Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={uploadingAvatar}><Camera className="mr-2 h-4 w-4" />{uploadingAvatar ? "Enviando…" : "Alterar foto"}</Button><p className="mt-2 text-xs text-muted-foreground">JPG ou PNG · Até 2 MB</p></div>
+                </div>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="space-y-2"><Label htmlFor="settings-name">Nome</Label><Input id="settings-name" autoComplete="given-name" value={nome} onChange={(e) => setNome(e.target.value)} /></div>
+                  <div className="space-y-2"><Label htmlFor="settings-surname">Sobrenome</Label><Input id="settings-surname" autoComplete="family-name" value={sobrenome} onChange={(e) => setSobrenome(e.target.value)} /></div>
+                  <div className="space-y-2 sm:col-span-2"><Label htmlFor="settings-email">Email</Label><div className="relative"><Mail className="absolute left-3 top-4 h-4 w-4 text-muted-foreground" /><Input id="settings-email" value={email} disabled className="pl-10 text-muted-foreground" /></div></div>
+                  <div className="space-y-2 sm:col-span-2"><Label htmlFor="settings-phone">Telefone</Label><Input id="settings-phone" autoComplete="tel" type="tel" value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="+258 84 000 0000" /></div>
+                  <div className="space-y-2 sm:col-span-2"><Label htmlFor="settings-currency">Moeda das vendas</Label><Select value={currency} onValueChange={(v) => setCurrency(v as "MZN" | "AOA")}><SelectTrigger id="settings-currency"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="MZN">🇲🇿 Metical (MZN)</SelectItem><SelectItem value="AOA">🇦🇴 Kwanza (AOA)</SelectItem></SelectContent></Select></div>
+                </div>
+                <div className="settings-form-footer"><Button type="submit" disabled={loading} className="gap-2">{loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}{loading ? "Salvando…" : "Salvar alterações"}</Button></div>
+              </form>
+              <aside className="settings-identity">
+                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-lg bg-accent text-accent-foreground"><Wallet className="h-6 w-6" /></div>
+                <p className="text-xs font-medium text-muted-foreground">Seu perfil KashPay</p>
+                <h3 className="mt-2 break-words text-xl font-semibold">{[nome, sobrenome].filter(Boolean).join(" ") || "Minha conta"}</h3>
+                <p className="mt-2 break-all text-sm text-muted-foreground">{email}</p>
+                <div className="mt-6 border-t border-border pt-5"><p className="text-xs text-muted-foreground">Moeda das vendas</p><p className="mt-2 text-sm font-semibold">{currency === "MZN" ? "Metical · MZN" : "Kwanza · AOA"}</p><p className="mt-2 text-xs leading-relaxed text-muted-foreground">{currency === "MZN" ? "M-Pesa e e-Mola" : "Multicaixa Express e Referência"}</p></div>
+              </aside>
+            </div>
+          )}
+
+          {activeTab === "appearance" && (
+            <section>
+              <div className="settings-section-title"><Palette /><div><h2 className="text-lg font-semibold">Do seu jeito</h2><p className="mt-1 text-sm text-muted-foreground">Escolha a aparência do seu painel.</p></div></div>
+              <div className="theme-options" role="radiogroup" aria-label="Tema do painel">
+                {([{ value: false, label: "Modo claro", icon: Sun, className: "theme-screen-light" }, { value: true, label: "Modo escuro", icon: Moon, className: "theme-screen-dark" }]).map((option) => (
+                  <Button key={option.label} variant="outline" role="radio" aria-checked={dark === option.value} onClick={() => setDark(option.value)} className="theme-option" onKeyDown={(event) => {
+                    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
+                      event.preventDefault(); setDark(!option.value);
+                      const target = event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[aria-checked="${dark === option.value ? "false" : "true"}"]`);
+                      target?.focus();
+                    }
+                  }}>
+                    <div className={`theme-screen ${option.className}`} aria-hidden="true"><aside><Wallet className="mb-2 h-4 w-4 text-primary" /><span /><span /><span /><span /></aside><div className="theme-screen-main"><span /><div className="theme-screen-stats"><i /><i /><i /></div><div className="theme-screen-chart"><i /><i /><i /><i /><i /><i /><i /></div></div></div>
+                    <span className="flex items-center justify-between px-1 pb-1"><span className="flex items-center gap-2 text-sm font-semibold"><option.icon className="h-4 w-4" />{option.label}</span><span className={`flex h-5 w-5 items-center justify-center rounded-full border ${dark === option.value ? "border-primary bg-primary text-primary-foreground" : "border-input"}`}>{dark === option.value && <Check className="h-3 w-3" />}</span></span>
+                  </Button>
+                ))}
+              </div>
+              <p className="mt-6 flex items-center gap-2 text-xs text-muted-foreground"><Check className="h-4 w-4 text-primary" />Preferência salva automaticamente neste dispositivo.</p>
+            </section>
+          )}
+
+          {activeTab === "security" && (
+            <div className="settings-grid">
+              <form className="settings-form" onSubmit={(event) => { event.preventDefault(); handlePasswordChange(); }}>
+                <div className="settings-section-title"><Lock /><div><h2 className="text-lg font-semibold">Alterar senha</h2><p className="mt-1 text-sm text-muted-foreground">Mantenha sua conta protegida.</p></div></div>
+                <div className="space-y-5"><div className="space-y-2"><Label htmlFor="settings-password">Nova senha</Label><Input id="settings-password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="••••••••" /></div><div className="space-y-2"><Label htmlFor="settings-confirm-password">Confirmar senha</Label><Input id="settings-confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="••••••••" /></div></div>
+                <div className="settings-form-footer"><Button type="submit" disabled={pwLoading} className="gap-2">{pwLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}{pwLoading ? "Alterando…" : "Alterar senha"}</Button></div>
+              </form>
+              <aside className="settings-identity"><ShieldCheck className="mb-5 h-8 w-8 text-primary" /><h3 className="text-base font-semibold">Uma senha só sua</h3><p className="mt-3 text-sm leading-relaxed text-muted-foreground">Use pelo menos 6 caracteres. Combine letras, números e símbolos e evite senhas usadas em outras contas.</p></aside>
+            </div>
+          )}
         </div>
       </div>
     </DashboardLayout>

@@ -19,5 +19,5 @@ export function useTheme() {
     }
   }, [dark]);
 
-  return { dark, toggle: () => setDark((d) => !d) };
+  return { dark, setDark, toggle: () => setDark((d) => !d) };
 }

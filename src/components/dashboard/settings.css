@@ -1,0 +1,31 @@
+.kp-settings { max-width: 1160px; margin-inline: auto; }
+.kp-settings .settings-tabs { display: flex; gap: 24px; border-bottom: 1px solid hsl(var(--border)); margin: 28px 0 36px; }
+.kp-settings .settings-tab { border-radius: 0; height: 50px; padding-inline: 0; border-bottom: 2px solid transparent; color: hsl(var(--muted-foreground)); background: transparent; }
+.kp-settings .settings-tab[aria-selected="true"] { border-color: hsl(var(--primary)); color: hsl(var(--primary)); }
+.kp-settings .settings-grid { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 64px; }
+.kp-settings .settings-form { max-width: 660px; }
+.kp-settings .settings-form input, .kp-settings .settings-form [role="combobox"] { height: 46px; background: hsl(var(--background)); border-radius: 8px; }
+.kp-settings .settings-identity { align-self: start; padding: 28px; border-left: 1px solid hsl(var(--border)); }
+.kp-settings .settings-section-title { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.kp-settings .settings-section-title > svg { color: hsl(var(--primary)); width: 22px; height: 22px; }
+.kp-settings .settings-form-footer { margin-top: 28px; padding-top: 24px; border-top: 1px solid hsl(var(--border)); display: flex; justify-content: flex-end; }
+.kp-settings .theme-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 760px; }
+.kp-settings .theme-option { display: flex; flex-direction: column; height: auto; min-width: 0; white-space: normal; align-items: stretch; padding: 12px; gap: 16px; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--card)); }
+.kp-settings .theme-option[aria-checked="true"] { border-color: hsl(var(--primary)); box-shadow: 0 0 0 1px hsl(var(--primary)); }
+.kp-settings .theme-option:hover { background: hsl(var(--muted)); }
+.kp-settings .theme-screen { display: grid; grid-template-columns: 24% 1fr; aspect-ratio: 1.7; overflow: hidden; border-radius: 5px; border: 1px solid hsl(var(--border)); background: hsl(var(--settings-preview-canvas)); }
+.kp-settings .theme-screen-light { --settings-preview-canvas: var(--settings-light-canvas); --settings-preview-surface: var(--settings-light-surface); --settings-preview-line: var(--settings-light-line); }
+.kp-settings .theme-screen-dark { --settings-preview-canvas: var(--settings-dark-canvas); --settings-preview-surface: var(--settings-dark-surface); --settings-preview-line: var(--settings-dark-line); }
+.kp-settings .theme-screen aside { padding: 14px 10px; background: hsl(var(--settings-preview-surface)); display: flex; flex-direction: column; gap: 10px; }
+.kp-settings .theme-screen aside > span { height: 5px; width: 85%; background: hsl(var(--settings-preview-line)); border-radius: 2px; }
+.kp-settings .theme-screen aside > span:first-of-type { background: hsl(var(--primary) / .4); }
+.kp-settings .theme-screen-main { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.kp-settings .theme-screen-main > span { height: 7px; width: 45%; background: hsl(var(--settings-preview-line)); border-radius: 2px; }
+.kp-settings .theme-screen-stats { display: flex; gap: 8px; height: 24%; }
+.kp-settings .theme-screen-stats i { flex: 1; background: hsl(var(--settings-preview-surface)); border-radius: 3px; border-top: 2px solid hsl(var(--primary) / .65); }
+.kp-settings .theme-screen-chart { display: flex; align-items: end; gap: 6px; flex: 1; padding: 12px 12px 0; background: hsl(var(--settings-preview-surface)); border-radius: 3px; }
+.kp-settings .theme-screen-chart i { flex: 1; height: 40%; background: hsl(var(--primary) / .45); border-radius: 2px 2px 0 0; }
+.kp-settings .theme-screen-chart i:nth-child(2n) { height: 62%; }
+.kp-settings .theme-screen-chart i:nth-child(3n) { height: 85%; background: hsl(var(--primary)); }
+@media (max-width: 900px) { .kp-settings .settings-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; } .kp-settings .settings-identity { border-left: 0; border-top: 1px solid hsl(var(--border)); padding: 24px 0; } }
+@media (max-width: 480px) { .kp-settings .settings-tabs { gap: 18px; margin-block: 20px 28px; } .kp-settings .settings-tab { font-size: 12px; gap: 6px; } .kp-settings .theme-options { grid-template-columns: minmax(0, 1fr); gap: 18px; } .kp-settings .settings-form-footer > button { width: 100%; } }

@@ -135,6 +135,12 @@
 
 /* Scoped fintech theme: checkout retains the existing application tokens. */
 .fintech-theme {
+  --settings-light-canvas: 220 23% 97%;
+  --settings-light-surface: 0 0% 100%;
+  --settings-light-line: 220 18% 85%;
+  --settings-dark-canvas: 220 22% 7%;
+  --settings-dark-surface: 220 20% 13%;
+  --settings-dark-line: 220 15% 28%;
   --primary: 164 100% 36.1%;
   --primary-foreground: 0 0% 100%;
   --foreground: 220 46% 12%;
