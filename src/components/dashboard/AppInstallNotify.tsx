@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Bell, BellRing, Download, Loader2 } from "lucide-react";
+import { Bell, BellRing, Download, Loader2, Share, Smartphone, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -18,15 +19,24 @@ function urlB64ToUint8Array(base64: string) {
   return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
 }
 
-const AppInstallNotify = ({ settings = false }: { settings?: boolean }) => {
+interface InstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+const AppInstallNotify = ({ settings = false, controls = "all" }: { settings?: boolean; controls?: "all" | "install" | "notifications" }) => {
   const { user } = useAuth();
-  const [installEvt, setInstallEvt] = useState<any>(null);
+  const [installEvt, setInstallEvt] = useState<InstallPromptEvent | null>(null);
+  const [installHelp, setInstallHelp] = useState(false);
+  const [installed, setInstalled] = useState(() => window.matchMedia?.("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
   const [enabled, setEnabled] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const h = (e: Event) => { e.preventDefault(); setInstallEvt(e); };
+    const h = (e: Event) => { e.preventDefault(); setInstallEvt(e as InstallPromptEvent); };
+    const onInstalled = () => { setInstalled(true); setInstallEvt(null); setInstallHelp(false); };
     window.addEventListener("beforeinstallprompt", h);
+    window.addEventListener("appinstalled", onInstalled);
     const onMsg = (e: MessageEvent) => {
       if (!settings && e.data?.type === "SALE_PUSH") {
         const audio = new Audio(saleChing.url);
@@ -46,6 +56,7 @@ const AppInstallNotify = ({ settings = false }: { settings?: boolean }) => {
     }
     return () => {
       window.removeEventListener("beforeinstallprompt", h);
+      window.removeEventListener("appinstalled", onInstalled);
       if ("serviceWorker" in navigator) navigator.serviceWorker.removeEventListener("message", onMsg);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -62,12 +73,12 @@ const AppInstallNotify = ({ settings = false }: { settings?: boolean }) => {
     return !error;
   };
 
-  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const isStandalone = window.matchMedia?.("(display-mode: standalone)").matches || (navigator as any).standalone === true;
 
   const enableNotifications = async () => {
     if (isIOS && !isStandalone) {
-      toast.info("No iPhone: toque em Compartilhar → Adicionar à Tela de Início. Abra a KashPay pelo ícone e ative as notificações de vendas nas Configurações.", { duration: 10000 });
+      setInstallHelp(true);
       return;
     }
     if (!swAllowed || !("PushManager" in window) || !("Notification" in window)) {
@@ -96,22 +107,43 @@ const AppInstallNotify = ({ settings = false }: { settings?: boolean }) => {
   };
 
   const install = async () => {
-    if (installEvt) { installEvt.prompt(); await installEvt.userChoice; setInstallEvt(null); }
+    if (!installEvt) { setInstallHelp(true); return; }
+    try {
+      await installEvt.prompt();
+      await installEvt.userChoice;
+      setInstallEvt(null);
+    } catch { setInstallHelp(true); }
   };
 
   return (
     <>
-      {installEvt && (
-        <Button variant="ghost" size={settings ? "default" : "icon"} onClick={install} title="Instalar app" aria-label="Instalar app"
-          className="gap-2 text-muted-foreground hover:text-foreground">
-          <Download className="h-4 w-4" />
-          {settings && "Instalar app"}
+      {controls !== "notifications" && (settings || (installEvt && !installed)) && (
+        <Button variant={settings ? "outline" : "ghost"} size={settings ? "default" : "icon"} onClick={install} disabled={installed} title={installed ? "App instalado" : "Baixar o app"} aria-label={installed ? "App instalado" : "Baixar o app"}
+          className="h-auto min-h-10 gap-2 whitespace-normal">
+          {installed ? <Check className="h-4 w-4 shrink-0" /> : <Download className="h-4 w-4 shrink-0" />}
+          {settings && (installed ? "App instalado" : "Baixar o app")}
         </Button>
       )}
-      {settings && <Button onClick={enableNotifications} disabled={busy || enabled} variant={enabled ? "outline" : "default"} className="h-auto min-h-10 gap-2 whitespace-normal text-left" title={enabled ? "Notificações de vendas ativadas" : "Ativar notificações de vendas"}>
+      {settings && controls !== "install" && <Button onClick={enableNotifications} disabled={busy || enabled} variant={enabled ? "outline" : "default"} className="h-auto min-h-10 gap-2 whitespace-normal text-left" title={enabled ? "Notificações de vendas ativadas" : "Ativar notificações de vendas"}>
         {busy ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : enabled ? <BellRing className="h-4 w-4 shrink-0" /> : <Bell className="h-4 w-4 shrink-0" />}
         {busy ? "Ativando…" : enabled ? "Notificações de vendas ativadas" : "Ativar notificações de vendas"}
       </Button>}
+      <Dialog open={installHelp} onOpenChange={setInstallHelp}>
+        <DialogContent className="w-[calc(100%-2rem)] rounded-lg">
+          <DialogHeader>
+            <Smartphone className="mb-3 h-8 w-8 text-primary" />
+            <DialogTitle>Adicionar a KashPay ao ecrã principal</DialogTitle>
+            <DialogDescription>{isIOS ? "No iPhone ou iPad, abra a KashPay no Safari." : "No Safari, use Partilhar para adicionar a KashPay ao ecrã principal. No Android, use o menu do Chrome."}</DialogDescription>
+          </DialogHeader>
+          <ol className="space-y-4 text-sm">
+            <li className="flex items-center gap-3"><Share className="h-5 w-5 shrink-0 text-primary" /><span>No Safari, toque em <strong>Partilhar</strong>.</span></li>
+            <li className="flex items-center gap-3"><Smartphone className="h-5 w-5 shrink-0 text-primary" /><span>Escolha <strong>Adicionar ao ecrã principal</strong> e confirme em <strong>Adicionar</strong>.</span></li>
+            <li className="flex items-center gap-3"><Bell className="h-5 w-5 shrink-0 text-primary" /><span>Abra pelo ícone da KashPay e ative as notificações de vendas nas Configurações.</span></li>
+          </ol>
+          {!isIOS && <p className="text-sm text-muted-foreground">No Chrome: menu ⋮ → Instalar app ou Adicionar ao ecrã principal. No computador, procure a opção de instalação na barra de endereço ou no menu do navegador.</p>}
+          <Button onClick={() => setInstallHelp(false)}>Entendi</Button>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

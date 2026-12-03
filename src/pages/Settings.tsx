@@ -10,7 +10,7 @@ import { Save, Lock, Camera, UserRound, Palette, ShieldCheck, Sun, Moon, Check, 
 import { useTheme } from "@/hooks/use-theme";
 import { useSearchParams } from "react-router-dom";
 import AppInstallNotify from "@/components/dashboard/AppInstallNotify";
-import { Bell, BellRing, Megaphone } from "lucide-react";
+import { Bell, BellRing, Megaphone, Smartphone } from "lucide-react";
 import "@/components/dashboard/settings.css";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -168,7 +168,11 @@ const Settings = () => {
             <div className="settings-section-title"><Bell /><div><h2 className="text-lg font-semibold">Sempre por dentro</h2><p className="mt-1 text-sm text-muted-foreground">Vendas e novidades da KashPay.</p></div></div>
             <div className="flex flex-col gap-5 border-b border-border py-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex gap-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground"><BellRing className="h-5 w-5" /></span><div><h3 className="text-sm font-semibold">Notificações de vendas</h3><p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">Receba um aviso neste dispositivo quando uma venda for aprovada.</p></div></div>
-              <div className="flex shrink-0 flex-wrap items-center gap-2"><AppInstallNotify settings /></div>
+              <div className="flex shrink-0 flex-wrap items-center gap-2"><AppInstallNotify settings controls="notifications" /></div>
+            </div>
+            <div className="flex flex-col gap-5 border-b border-border py-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex gap-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground"><Smartphone className="h-5 w-5" /></span><div><h3 className="text-sm font-semibold">App KashPay</h3><p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">No Safari: Partilhar → Adicionar ao ecrã principal.</p></div></div>
+              <div className="shrink-0"><AppInstallNotify settings controls="install" /></div>
             </div>
             <div className="flex items-start gap-4 py-6"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"><Megaphone className="h-5 w-5" /></span><div><div className="flex flex-wrap items-center gap-3"><h3 className="text-sm font-semibold">Atualizações da KashPay</h3><span className="rounded-full bg-accent px-2 py-1 text-[11px] font-medium text-accent-foreground">No painel</span></div><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Comunicados e novidades enviados pelo administrador aparecem no sino de notificações.</p></div></div>
           </section>}
