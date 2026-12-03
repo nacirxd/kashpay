@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Bell, BellRing, Download } from "lucide-react";
+import { Bell, BellRing, Download, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -17,16 +18,17 @@ function urlB64ToUint8Array(base64: string) {
   return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
 }
 
-const AppInstallNotify = () => {
+const AppInstallNotify = ({ settings = false }: { settings?: boolean }) => {
   const { user } = useAuth();
   const [installEvt, setInstallEvt] = useState<any>(null);
   const [enabled, setEnabled] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const h = (e: Event) => { e.preventDefault(); setInstallEvt(e); };
     window.addEventListener("beforeinstallprompt", h);
     const onMsg = (e: MessageEvent) => {
-      if (e.data?.type === "SALE_PUSH") {
+      if (!settings && e.data?.type === "SALE_PUSH") {
         const audio = new Audio(saleChing.url);
         audio.play().catch(() => {});
       }
@@ -47,7 +49,7 @@ const AppInstallNotify = () => {
       if ("serviceWorker" in navigator) navigator.serviceWorker.removeEventListener("message", onMsg);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
+  }, [user?.id, settings]);
 
   const saveSub = async (sub: PushSubscription) => {
     if (!user?.id) return false;
@@ -65,13 +67,14 @@ const AppInstallNotify = () => {
 
   const enableNotifications = async () => {
     if (isIOS && !isStandalone) {
-      toast.info("No iPhone: toque em Partilhar (quadrado com seta) → \"Adicionar ao ecrã principal\". Depois abra o KashPay pelo ícone e toque no sino.", { duration: 10000 });
+      toast.info("No iPhone: toque em Compartilhar → Adicionar à Tela de Início. Abra a KashPay pelo ícone e ative as notificações de vendas nas Configurações.", { duration: 10000 });
       return;
     }
     if (!swAllowed || !("PushManager" in window) || !("Notification" in window)) {
       toast.error("Este navegador não suporta notificações. Use o Chrome (Android) ou o app instalado no iPhone.");
       return;
     }
+    setBusy(true);
     try {
       const perm = await Notification.requestPermission();
       if (perm !== "granted") {
@@ -89,7 +92,7 @@ const AppInstallNotify = () => {
     } catch (e) {
       console.error("[push]", e);
       toast.error("Falha ao ativar notificações. Feche e abra o app e tente de novo.");
-    }
+    } finally { setBusy(false); }
   };
 
   const install = async () => {
@@ -99,16 +102,16 @@ const AppInstallNotify = () => {
   return (
     <>
       {installEvt && (
-        <button onClick={install} title="Instalar app"
-          className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors">
+        <Button variant="ghost" size={settings ? "default" : "icon"} onClick={install} title="Instalar app" aria-label="Instalar app"
+          className="gap-2 text-muted-foreground hover:text-foreground">
           <Download className="h-4 w-4" />
-        </button>
+          {settings && "Instalar app"}
+        </Button>
       )}
-      <button onClick={enableNotifications} title={enabled ? "Notificações ativas" : "Ativar notificações de vendas"}
-        className={`flex items-center gap-1.5 p-2 rounded-lg transition-colors hover:bg-accent ${enabled ? "text-primary" : "text-primary border border-primary/40 animate-pulse"}`}>
-        {enabled ? <BellRing className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
-        {!enabled && <span className="text-xs font-medium">Ativar avisos</span>}
-      </button>
+      {settings && <Button onClick={enableNotifications} disabled={busy || enabled} variant={enabled ? "outline" : "default"} className="h-auto min-h-10 gap-2 whitespace-normal text-left" title={enabled ? "Notificações de vendas ativadas" : "Ativar notificações de vendas"}>
+        {busy ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" /> : enabled ? <BellRing className="h-4 w-4 shrink-0" /> : <Bell className="h-4 w-4 shrink-0" />}
+        {busy ? "Ativando…" : enabled ? "Notificações de vendas ativadas" : "Ativar notificações de vendas"}
+      </Button>}
     </>
   );
 };

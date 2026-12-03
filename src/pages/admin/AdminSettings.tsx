@@ -4,6 +4,7 @@ import { useAdmin } from "@/contexts/AdminContext";
 import { toast } from "sonner";
 import { ShieldCheck, Copy, Eye, EyeOff } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
+import AdminAnnouncements from "@/components/admin/AdminAnnouncements";
 
 const AdminSettings = () => {
   const { adminFetch } = useAdmin();
@@ -97,6 +98,7 @@ const AdminSettings = () => {
   return (
     <AdminLayout>
       <h1 className="text-2xl font-bold mb-6">Configurações</h1>
+      <AdminAnnouncements />
 
       <div className="rounded-xl border border-gray-800 bg-[#13151d] p-6 max-w-lg mb-6">
         <h2 className="font-semibold text-gray-100 mb-1">ID do produto na Zenofy (global)</h2>

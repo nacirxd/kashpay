@@ -12,3 +12,5 @@
 - Keep report date windows and aggregations in a tested client-side projection using Maputo calendar boundaries and separate currencies; why: trends must respect payment states without altering financial transactions or mixing monetary units.
 - Prepare report PDFs asynchronously before enabling a synchronous download/share action, using an isolated report exporter; why: reliable mobile downloads must retain user activation and must not change the Sales tab's existing exports.
 - Keep Settings presentation scoped to `.kp-settings` and apply appearance through the existing theme hook; why: preferences must retain the panel theme without restyling checkout or changing account operations.
+- Publish platform announcements only through `admin-announcements` after server validation of the existing administrator session, with authenticated read-only announcement access and per-user read state; why: seller-controlled data must never grant broadcast privileges.
+- Mount sale-audio handling in the dashboard background and expose push activation only in Settings; why: the notification bell is an inbox, and mounting Settings must not play each sale sound twice.

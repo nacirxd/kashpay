@@ -1,5 +1,6 @@
 import kashpayLogo from "@/assets/kashpay-logo.png";
 import AppInstallNotify from "./AppInstallNotify";
+import NotificationCenter from "./NotificationCenter";
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -172,6 +173,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-3">
             <AppInstallNotify />
+            <NotificationCenter />
             <div className={`hidden md:flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold bg-accent text-accent-foreground`}>
               <span>{tier.icon}</span>
               {tier.label}

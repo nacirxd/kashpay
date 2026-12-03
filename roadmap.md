@@ -1,5 +1,11 @@
 # Selected security fixes
 
+## Notification center
+- [x] Replace the top-bar activation control with a notification bell for approved sales and administrator updates.
+- [x] Move sales push activation into Settings and preserve app installation and foreground sale audio.
+- [x] Add server-session-protected administrator publishing in admin Settings, authenticated announcement reads and per-user read state; seven focused tests pass.
+- [x] Verify the signed-in inbox with ten real approved sales, persisted read action (restored previous timestamp), Settings at 1950/768/393/320 px and dark mode. Seller publishing, invalid admin sessions and foreign-user read-state writes rejected. No real broadcast sent; administrator publish/delete and physical-device push delivery remain unverified without an admin session/device.
+
 ## Settings redesign and theme controls
 - [x] Move appearance selection from the top bar to Settings and refresh profile, appearance and security views without changing account operations.
 - [x] Verify dark/light selection and reload persistence in the signed-in account, password validation without changing credentials, and desktop/tablet/mobile layouts at 1950, 768, 393 and 320 px; two theme tests pass, no runtime or build errors.

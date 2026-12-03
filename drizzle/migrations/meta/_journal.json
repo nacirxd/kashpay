@@ -50,6 +50,13 @@
       "when": 1793978742389,
       "tag": "0006_sales_buyer_access_token",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796296621808,
+      "tag": "0007_seller_notification_center",
+      "breakpoints": true
     }
   ]
 }

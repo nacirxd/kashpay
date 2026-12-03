@@ -8,13 +8,18 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Save, Lock, Camera, UserRound, Palette, ShieldCheck, Sun, Moon, Check, Loader2, Mail, Wallet } from "lucide-react";
 import { useTheme } from "@/hooks/use-theme";
+import { useSearchParams } from "react-router-dom";
+import AppInstallNotify from "@/components/dashboard/AppInstallNotify";
+import { Bell, BellRing, Megaphone } from "lucide-react";
 import "@/components/dashboard/settings.css";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const Settings = () => {
   const { user } = useAuth();
   const { dark, setDark } = useTheme();
-  const [activeTab, setActiveTab] = useState<"profile" | "appearance" | "security">("profile");
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState<"profile" | "appearance" | "security" | "notifications">(searchParams.get("aba") === "notificacoes" ? "notifications" : "profile");
+  useEffect(() => { if (searchParams.get("aba") === "notificacoes") setActiveTab("notifications"); }, [searchParams]);
   const [nome, setNome] = useState("");
   const [sobrenome, setSobrenome] = useState("");
   const [email, setEmail] = useState("");
@@ -143,12 +148,13 @@ const Settings = () => {
             { id: "profile", label: "Meu perfil", icon: UserRound },
             { id: "appearance", label: "Aparência", icon: Palette },
             { id: "security", label: "Segurança", icon: ShieldCheck },
+            { id: "notifications", label: "Notificações", icon: Bell },
           ] as const).map((tab, index) => (
             <Button key={tab.id} id={`settings-tab-${tab.id}`} role="tab" variant="ghost" aria-selected={activeTab === tab.id} aria-controls={`settings-panel-${tab.id}`} tabIndex={activeTab === tab.id ? 0 : -1} className="settings-tab gap-2" onClick={() => setActiveTab(tab.id)} onKeyDown={(event) => {
               if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
               event.preventDefault();
-              const ids = ["profile", "appearance", "security"] as const;
-              const next = ids[(index + (event.key === "ArrowRight" ? 1 : 2)) % 3];
+              const ids = ["profile", "appearance", "security", "notifications"] as const;
+              const next = ids[(index + (event.key === "ArrowRight" ? 1 : 3)) % 4];
               setActiveTab(next);
               document.getElementById(`settings-tab-${next}`)?.focus();
             }}>
@@ -158,6 +164,14 @@ const Settings = () => {
         </div>
 
         <div role="tabpanel" id={`settings-panel-${activeTab}`} aria-labelledby={`settings-tab-${activeTab}`}>
+          {activeTab === "notifications" && <section className="max-w-3xl">
+            <div className="settings-section-title"><Bell /><div><h2 className="text-lg font-semibold">Sempre por dentro</h2><p className="mt-1 text-sm text-muted-foreground">Vendas e novidades da KashPay.</p></div></div>
+            <div className="flex flex-col gap-5 border-b border-border py-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex gap-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground"><BellRing className="h-5 w-5" /></span><div><h3 className="text-sm font-semibold">Notificações de vendas</h3><p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">Receba um aviso neste dispositivo quando uma venda for aprovada.</p></div></div>
+              <div className="flex shrink-0 flex-wrap items-center gap-2"><AppInstallNotify settings /></div>
+            </div>
+            <div className="flex items-start gap-4 py-6"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"><Megaphone className="h-5 w-5" /></span><div><div className="flex flex-wrap items-center gap-3"><h3 className="text-sm font-semibold">Atualizações da KashPay</h3><span className="rounded-full bg-accent px-2 py-1 text-[11px] font-medium text-accent-foreground">No painel</span></div><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Comunicados e novidades enviados pelo administrador aparecem no sino de notificações.</p></div></div>
+          </section>}
           {activeTab === "profile" && (
             <div className="settings-grid">
               <form className="settings-form" onSubmit={(event) => { event.preventDefault(); handleSave(); }}>
