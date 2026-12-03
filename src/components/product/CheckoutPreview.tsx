@@ -31,7 +31,7 @@ export default function CheckoutPreview({ theme, style, bannerUrl, bannerAlt, na
   return <div className="kp-checkout-appearance pointer-events-auto bg-muted/30 text-foreground" data-theme={theme} style={style as React.CSSProperties} aria-label="Prévia do checkout">
     <div className="bg-destructive py-2.5 text-center text-sm font-bold tracking-wide text-destructive-foreground">Oferta expira em <span className="font-mono">10:00</span></div>
     <div className="flex justify-center pb-8">
-      <div className="w-full max-w-[420px]">
+      <div className={`w-full max-w-[420px] ${bannerUrl ? "" : "pt-4"}`}>
         {bannerUrl && <img src={bannerUrl} alt={bannerAlt || title} className="block h-auto w-full" />}
         <div className={`overflow-hidden border border-border/50 bg-card shadow-card ${bannerUrl ? "rounded-b-xl" : "rounded-xl"}`}>
           <div className="flex items-center justify-between px-5 pb-3 pt-5">

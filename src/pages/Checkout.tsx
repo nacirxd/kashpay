@@ -778,7 +778,7 @@ const Checkout = () => {
         Oferta expira em <span className="font-mono">{formatTime(countdown)}</span>
       </div>
       <div className="flex justify-center pb-8">
-        <motion.div className="w-full max-w-[420px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+        <motion.div className={`w-full max-w-[420px] ${appearance.banner ? "" : "pt-4"}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           {appearance.banner && <img src={supabase.storage.from("product-images").getPublicUrl(appearance.banner).data.publicUrl} alt={appearance.bannerAlt || product.nome} className="block h-auto w-full" />}
           <div className={`border border-border/50 bg-card shadow-card overflow-hidden ${appearance.banner ? "rounded-b-xl" : "rounded-xl"}`}>
             <div className="flex items-center justify-between px-5 pt-5 pb-3">
