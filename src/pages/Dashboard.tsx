@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback, useRef } from "react";
+import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { TrendingUp, DollarSign, Eye, ShoppingBag, XCircle, Calendar, ArrowUpRight, ArrowDownRight, CreditCard, Wallet, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,6 +30,8 @@ const Dashboard = () => {
   const [withdrawals, setWithdrawals] = useState<{ status: string; valor: number }[]>([]);
   const [balanceLoaded, setBalanceLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const fetching = useRef(false);
   const [preset, setPreset] = useState<FilterPreset>("all");
   const [customRange, setCustomRange] = useState<DateRange>({ from: subDays(new Date(), 30), to: new Date() });
 
@@ -55,20 +58,31 @@ const Dashboard = () => {
     }
   }, [preset, customRange]);
 
-  useEffect(() => {
-    if (!user) return;
-    const fetchData = async () => {
-      const { data: salesData } = await supabase
+  const fetchData = useCallback(async () => {
+    if (!user || fetching.current) return;
+    fetching.current = true;
+    setRefreshing(true);
+    try {
+      const { data: salesData, error: salesError } = await supabase
         .from("sales").select("*, products!sales_product_id_fkey(nome)").eq("user_id", user.id).order("created_at", { ascending: false });
-      setAllSales(salesData || []);
+      if (salesError) throw salesError;
       const { data: withdrawalData, error: withdrawalError } = await supabase.from("withdrawals")
         .select("status, valor").eq("user_id", user.id);
-      if (!withdrawalError) {
-        setWithdrawals(withdrawalData || []);
-        setBalanceLoaded(true);
-      }
+      if (withdrawalError) throw withdrawalError;
+      setAllSales(salesData || []);
+      setWithdrawals(withdrawalData || []);
+      setBalanceLoaded(true);
+    } catch {
+      toast.error("Não foi possível atualizar o Dashboard. Tente novamente.");
+    } finally {
+      fetching.current = false;
+      setRefreshing(false);
       setLoading(false);
-    };
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
     fetchData();
 
     const channel = supabase
@@ -79,7 +93,7 @@ const Dashboard = () => {
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
-  }, [user]);
+  }, [user, fetchData]);
 
   const filteredSales = useMemo(() => {
     return allSales.filter((s) => {
@@ -250,7 +264,7 @@ const Dashboard = () => {
         <div className="space-y-6">
           <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 border-b border-border pb-7">
             <div><p className="flex items-center gap-2 text-sm text-muted-foreground"><Wallet className="h-4 w-4 text-primary" /> Saldo disponível</p><p className="mt-2 text-3xl font-semibold">{balanceLoaded ? formatMZN(dashboardBalance(allSales, withdrawals)) : "—"}</p><p className="mt-2 text-xs text-muted-foreground">Valores liberados para saque</p></div>
-            <div className="flex flex-wrap gap-3"><Button variant="outline" size="icon" aria-label="Atualizar página" title="Atualizar página" onClick={() => window.location.reload()}><RefreshCw className="h-4 w-4" /></Button><Button variant="outline" asChild><Link to="/produtos/novo"><ShoppingBag className="h-4 w-4 mr-2" /> Criar produto</Link></Button><Button className="gap-2" asChild><Link to="/financas">Ver finanças <ArrowUpRight className="h-4 w-4" /></Link></Button></div>
+            <div className="flex flex-wrap gap-3"><Button variant="outline" size="icon" aria-label="Atualizar Dashboard" title="Atualizar Dashboard" onClick={fetchData} disabled={refreshing} aria-busy={refreshing}><RefreshCw className={cn("h-4 w-4", refreshing && "animate-spin")} /></Button><Button variant="outline" asChild><Link to="/produtos/novo"><ShoppingBag className="h-4 w-4 mr-2" /> Criar produto</Link></Button><Button className="gap-2" asChild><Link to="/financas">Ver finanças <ArrowUpRight className="h-4 w-4" /></Link></Button></div>
           </section>
           {/* Stat cards */}
           <div className="grid grid-cols-2 xl:grid-cols-5 gap-3 sm:gap-4">
