@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState, useMemo } from "react";
 import { motion } from "framer-motion";
-import { TrendingUp, DollarSign, Eye, ShoppingBag, XCircle, Calendar, ArrowUpRight, ArrowDownRight, CreditCard, Wallet } from "lucide-react";
+import { TrendingUp, DollarSign, Eye, ShoppingBag, XCircle, Calendar, ArrowUpRight, ArrowDownRight, CreditCard, Wallet, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
@@ -250,7 +250,7 @@ const Dashboard = () => {
         <div className="space-y-6">
           <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 border-b border-border pb-7">
             <div><p className="flex items-center gap-2 text-sm text-muted-foreground"><Wallet className="h-4 w-4 text-primary" /> Saldo disponível</p><p className="mt-2 text-3xl font-semibold">{balanceLoaded ? formatMZN(dashboardBalance(allSales, withdrawals)) : "—"}</p><p className="mt-2 text-xs text-muted-foreground">Valores liberados para saque</p></div>
-            <div className="flex flex-wrap gap-3"><Button variant="outline" asChild><Link to="/produtos/novo"><ShoppingBag className="h-4 w-4 mr-2" /> Criar produto</Link></Button><Button className="gap-2" asChild><Link to="/financas">Ver finanças <ArrowUpRight className="h-4 w-4" /></Link></Button></div>
+            <div className="flex flex-wrap gap-3"><Button variant="outline" size="icon" aria-label="Atualizar página" title="Atualizar página" onClick={() => window.location.reload()}><RefreshCw className="h-4 w-4" /></Button><Button variant="outline" asChild><Link to="/produtos/novo"><ShoppingBag className="h-4 w-4 mr-2" /> Criar produto</Link></Button><Button className="gap-2" asChild><Link to="/financas">Ver finanças <ArrowUpRight className="h-4 w-4" /></Link></Button></div>
           </section>
           {/* Stat cards */}
           <div className="grid grid-cols-2 xl:grid-cols-5 gap-3 sm:gap-4">
