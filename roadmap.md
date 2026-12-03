@@ -1,5 +1,10 @@
 # Selected security fixes
 
+## Checkout appearance editor
+- [x] Save per-product theme and banner, with live preview and safe image upload.
+- [x] Add clearly labeled simulated pop-ups with editable message, timing, position and Mozambican/South African name libraries.
+- [x] Seventeen focused tests pass. Authenticated banner upload, settings save/reload and anonymous checkout verified at 1280/393/320 px; temporary test product and image removed, no payment initiated.
+
 ## Professional Sales redesign
 - [x] Refine the Sales layout, filters, exact status groups and paginated table while preserving sale details and print export.
 - [x] Make CSV export match all filtered rows, include currencies and use shared safe cell serialization with delayed download URL cleanup.

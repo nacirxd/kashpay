@@ -15,3 +15,5 @@
 - Publish platform announcements only through `admin-announcements` after server validation of the existing administrator session, with authenticated read-only announcement access and per-user read state; why: seller-controlled data must never grant broadcast privileges.
 - Mount sale-audio handling in the dashboard background and expose push activation only in Settings; why: the notification bell is an inbox, and mounting Settings must not play each sale sound twice.
 - Keep Sales filters as a tested client-side projection using the report calendar helpers, and share CSV cell escaping across exports; why: filtered downloads must match visible results and neutralize spreadsheet formulas consistently.
+- Store per-product checkout presentation in a normalized JSON setting with scoped theme tokens and seller-folder banner uploads; why: customization must preserve payment logic and existing products.
+- Label synthetic checkout activity as demonstration, never actual transaction evidence, and pause it during payment; why: sample names must not misrepresent real buyers or interrupt authorization.

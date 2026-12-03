@@ -1,4 +1,7 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import CheckoutActivity from "@/components/checkout/CheckoutActivity";
+import { normalizeAppearance } from "@/lib/checkoutAppearance";
+import "@/components/checkout/appearance.css";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -23,6 +26,7 @@ const DONE_KEY = "kp_done_sale";
 const Checkout = () => {
   const { id } = useParams();
   const [product, setProduct] = useState<any>(null);
+  const appearance = useMemo(() => normalizeAppearance(product?.checkout_appearance), [product?.checkout_appearance]);
   const [loading, setLoading] = useState(true);
   const [paying, setPaying] = useState(false);
   const [done, setDone] = useState(false);
@@ -201,7 +205,7 @@ const Checkout = () => {
     supabase
       .from("products")
       .select(
-        "id, user_id, nome, descricao, preco, currency, status, image_url, delivery_type, payment_methods, meta_pixel_id, upsell_url, downsell_url, order_bump_product_id, order_bump_price, order_bump_title, order_bump_description, order_bumps"
+        "id, user_id, nome, descricao, preco, currency, status, image_url, delivery_type, payment_methods, meta_pixel_id, upsell_url, downsell_url, order_bump_product_id, order_bump_price, order_bump_title, order_bump_description, order_bumps, checkout_appearance"
       )
       .eq("id", id)
       .single()
@@ -770,7 +774,8 @@ const Checkout = () => {
   }
 
   return (
-    <div className="min-h-screen bg-muted/30">
+    <div className="kp-checkout-appearance min-h-screen bg-muted/30 text-foreground" data-theme={appearance.theme}>
+      <CheckoutActivity settings={appearance} product={product.nome} paused={paying || refOpen} />
       <div className="bg-destructive text-destructive-foreground text-center py-2.5 text-sm font-bold tracking-wide">
         Oferta expira em <span className="font-mono">{formatTime(countdown)}</span>
       </div>
@@ -778,6 +783,7 @@ const Checkout = () => {
       <div className="flex justify-center px-4 py-8">
         <motion.div className="w-full max-w-[420px]" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="rounded-xl border border-border/50 bg-card shadow-card overflow-hidden">
+            {appearance.banner && <img src={supabase.storage.from("product-images").getPublicUrl(appearance.banner).data.publicUrl} alt={appearance.bannerAlt || product.nome} className="h-auto w-full" />}
             <div className="flex items-center justify-between px-5 pt-5 pb-3">
               <span className="flex items-center gap-1.5 text-sm font-bold text-foreground">
                 <ShieldCheck className="h-4 w-4 text-primary" />

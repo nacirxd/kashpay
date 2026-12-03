@@ -253,6 +253,7 @@ export type Database = {
       products: {
         Row: {
           categoria: string | null
+          checkout_appearance: NonNullable<Json>
           created_at: string
           currency: string
           delivery_type: string
@@ -285,6 +286,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           categoria?: string | null
+          checkout_appearance?: NonNullable<Json>
           created_at?: string
           currency?: string
           delivery_type?: string
@@ -316,6 +318,7 @@ export type Database = {
         }
         Update: {
           categoria?: string | null
+          checkout_appearance?: NonNullable<Json>
           created_at?: string
           currency?: string
           delivery_type?: string

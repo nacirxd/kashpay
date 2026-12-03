@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import DeliveryTypeSelector, { type DeliveryType } from "@/components/product/DeliveryTypeSelector";
+import CheckoutAppearanceEditor from "@/components/product/CheckoutAppearanceEditor";
+import { defaultAppearance, normalizeAppearance } from "@/lib/checkoutAppearance";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -89,6 +91,8 @@ const ProductForm = () => {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(isEditing);
   const [productSales, setProductSales] = useState<any[]>([]);
+  const [checkoutAppearance, setCheckoutAppearance] = useState(defaultAppearance);
+  const [uploadingBanner, setUploadingBanner] = useState(false);
 
   useEffect(() => {
     if (isEditing || !draftKey || draftReadyRef.current) return;
@@ -119,6 +123,7 @@ const ProductForm = () => {
         setFileName(draft.fileName || "");
         setImageUrl(draft.imageUrl || "");
         setImagePreview(draft.imagePreview || "");
+        setCheckoutAppearance(normalizeAppearance(draft.checkoutAppearance));
       }
     } catch {
       sessionStorage.removeItem(draftKey);
@@ -131,10 +136,11 @@ const ProductForm = () => {
       step, deliveryType, nome, descricao, categoria, supportPhone, supportEmail,
       metaPixelId, metaAccessToken, preco, currency, paymentMethods, externalUrl,
       upsellUrl, downsellUrl, bumps, fileUrl, fileName, imageUrl, imagePreview,
+      checkoutAppearance,
     }));
   }, [isEditing, draftKey, step, deliveryType, nome, descricao, categoria, supportPhone,
     supportEmail, metaPixelId, metaAccessToken, preco, currency, paymentMethods,
-    externalUrl, upsellUrl, downsellUrl, bumps, fileUrl, fileName, imageUrl, imagePreview]);
+    externalUrl, upsellUrl, downsellUrl, bumps, fileUrl, fileName, imageUrl, imagePreview, checkoutAppearance]);
 
   useEffect(() => {
     // Lista de produtos do vendedor (para a oferta extra / order bump)
@@ -168,6 +174,7 @@ const ProductForm = () => {
         .then(({ data }) => {
           if (data) {
             setNome(data.nome);
+            setCheckoutAppearance(normalizeAppearance(data.checkout_appearance));
             setDescricao(data.descricao || "");
             setPreco(String(data.preco));
             setCategoria((data as any).categoria || "");
@@ -389,6 +396,7 @@ const ProductForm = () => {
       upsell_url: upsellUrl.trim() || null,
       downsell_url: downsellUrl.trim() || null,
       image_url: imageUrl || null,
+      checkout_appearance: normalizeAppearance(checkoutAppearance),
       order_bumps: validBumps.map((b) => ({
         product_id: b.productId,
         price: b.price.trim() ? parseFloat(b.price) : null,
@@ -902,7 +910,9 @@ const ProductForm = () => {
           </div>
         </div>
 
-        <Button type="submit" disabled={loading}>
+        {user && <CheckoutAppearanceEditor value={checkoutAppearance} onChange={setCheckoutAppearance} userId={user.id} productName={nome} price={formatCurrency(Number(preco) || 0, currency)} onUploadingChange={setUploadingBanner} />}
+
+        <Button type="submit" disabled={loading || uploadingBanner}>
           {loading ? (
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
           ) : (

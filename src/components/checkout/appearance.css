@@ -1,0 +1,21 @@
+.kp-checkout-appearance[data-theme="emerald"] {
+  --primary: 160 84% 32%; --primary-foreground: 0 0% 100%; --ring: 160 84% 32%;
+  --background: 150 20% 98%; --muted: 150 20% 95%; --card: 0 0% 100%;
+  --foreground: 160 30% 12%; --border: 160 18% 88%; --input: 160 18% 88%;
+}
+.kp-checkout-appearance[data-theme="ruby"] {
+  --primary: 345 70% 43%; --primary-foreground: 0 0% 100%; --ring: 345 70% 43%;
+  --background: 345 20% 98%; --muted: 345 18% 95%; --card: 0 0% 100%;
+  --foreground: 345 25% 14%; --border: 345 18% 88%; --input: 345 18% 88%;
+}
+.kp-checkout-appearance[data-theme="ocean"] {
+  --primary: 195 85% 30%; --primary-foreground: 0 0% 100%; --ring: 195 85% 30%;
+  --background: 195 20% 98%; --muted: 195 20% 95%; --card: 0 0% 100%;
+  --foreground: 195 30% 12%; --border: 195 18% 88%; --input: 195 18% 88%;
+}
+.kp-checkout-appearance:not([data-theme="original"]) {
+  --card-foreground: var(--foreground); --muted-foreground: 220 10% 42%;
+}
+.kp-activity-popup { animation: kp-popup-in .25s ease-out; }
+@keyframes kp-popup-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .kp-activity-popup { animation: none; } }

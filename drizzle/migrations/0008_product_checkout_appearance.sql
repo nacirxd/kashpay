@@ -1,0 +1,2 @@
+ALTER TABLE public.products ADD COLUMN IF NOT EXISTS checkout_appearance jsonb NOT NULL DEFAULT '{}'::jsonb;
+COMMENT ON COLUMN public.products.checkout_appearance IS 'Public checkout presentation settings; simulated activity is always labeled as demonstration.';
