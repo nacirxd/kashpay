@@ -1,3 +1,6 @@
 project_id = "wyfzffmndlfizxzumiep"
 [functions.visionspy-whatsapp]
 verify_jwt = false
+
+[functions.file-access]
+verify_jwt = false

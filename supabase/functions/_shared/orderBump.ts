@@ -31,7 +31,7 @@ export async function deliverOrderBump(supabase: Supa, sale: any, paymentMethod?
 
       if (!bump) continue
 
-      const accessUrl = await resolveAccessUrl(supabase, bump)
+      const accessUrl = await resolveAccessUrl(supabase, bump, sale?.id, b.id)
 
       const currency = bump.currency || 'MZN'
       const amountStr = `${Number(b.valor || 0).toLocaleString('pt-PT')} ${currency === 'AOA' ? 'Kz' : 'MT'}`

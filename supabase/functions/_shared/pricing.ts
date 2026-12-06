@@ -35,6 +35,7 @@ export async function resolvePrice(
     .from('products')
     .select('id, user_id, nome, preco, currency, order_bump_product_id, order_bump_price, order_bumps')
     .eq('id', productId)
+    .eq('status', 'approved')
     .maybeSingle()
 
   if (!product) return { ...empty, error: 'Produto não encontrado' }

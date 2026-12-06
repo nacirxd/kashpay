@@ -114,7 +114,7 @@ Deno.serve(async (req) => {
                 productName: productData?.nome || 'Produto',
                 amount: amountStr,
                 paymentMethod: sale.payment_method,
-                accessUrl: await resolveAccessUrl(supabase, productData),
+                accessUrl: await resolveAccessUrl(supabase, productData, sale.id, sale.product_id),
                 accessType: productData?.delivery_type,
                 sellerName: sellerProfile?.nome || undefined,
                 sellerEmail: productData?.support_email || sellerProfile?.email || undefined,

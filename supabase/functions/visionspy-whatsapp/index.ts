@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
   const sendApproved = async (sale: any) => {
     const to = toDigits(sale.buyer_whatsapp || sale.payment_phone)
     if (!to) return false
-    const access = await resolveAccessUrl(supabase, sale.products)
+    const access = await resolveAccessUrl(supabase, sale.products, sale.id, sale.product_id)
     const msg = `${firstName(sale.buyer_name)}, o seu pagamento de *${sale.products?.nome || 'produto'}* foi confirmado! ✅\n\n` +
       (access ? `Aceda aqui: ${access}\n\n` : 'Enviámos o acesso para o seu email.\n\n') + 'Obrigado pela compra!'
     const custom = await sendTemplateSms(supabase, sale, 'approved', { nome: firstName(sale.buyer_name), produto: sale.products?.nome || '', link: access || '', compra: sale.id })

@@ -18,3 +18,4 @@
 - Keep Sales filters as a tested client-side projection using the report calendar helpers, and share CSV cell escaping across exports; why: filtered downloads must match visible results and neutralize spreadsheet formulas consistently.
 - Store per-product checkout presentation in a normalized JSON setting with scoped theme tokens and seller-folder banner uploads; why: customization must preserve payment logic and existing products.
 - Keep product details and checkout appearance in top-level tabs sharing one mounted form, revealing the relevant tab on invalid fields; why: switching views must retain unsaved values and required-field validation.
+- Purchase-file links in emails/WhatsApp point to `file-access`, which re-checks the sale on every open and issues a 5-minute signed URL; why: refunds must revoke file access.

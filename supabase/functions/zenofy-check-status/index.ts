@@ -95,7 +95,7 @@ async function approveSale(supabase: Supa, sale: any) {
             productName: (product as any)?.nome || 'Produto',
             amount: amountStr,
             paymentMethod: 'zenofy',
-            accessUrl: await resolveAccessUrl(supabase, product),
+            accessUrl: await resolveAccessUrl(supabase, product, sale.id, sale.product_id),
             accessType: (product as any)?.delivery_type,
             sellerName: (seller as any)?.nome || undefined,
             sellerEmail: (product as any)?.support_email || (seller as any)?.email || undefined,
